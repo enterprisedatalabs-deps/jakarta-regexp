@@ -57,9 +57,11 @@ package org.apache.regexp;
  *
  */ 
 
-/** Encapsulates String
+/**
+ * Encapsulates char[] as CharacterIterator
  *
  * @author <a href="mailto:ales.novak@netbeans.com">Ales Novak</a>
+ * @version CVS $Id$
  */
 public final class CharacterArrayCharacterIterator implements CharacterIterator
 {
@@ -79,15 +81,23 @@ public final class CharacterArrayCharacterIterator implements CharacterIterator
     }
 
     /** @return a substring */
-    public String substring(int offset, int length)
+    public String substring(int beginIndex, int endIndex)
     {
-        return new String(src, off + offset, length);
+        if (endIndex > len) {
+            throw new IndexOutOfBoundsException("endIndex=" + endIndex
+                                                + "; sequence size=" + len);
+        }
+        if (beginIndex < 0 || beginIndex > endIndex) {
+            throw new IndexOutOfBoundsException("beginIndex=" + beginIndex
+                                                + "; endIndex=" + endIndex);
+        }
+        return new String(src, off + beginIndex, endIndex - beginIndex);
     }
 
     /** @return a substring */
-    public String substring(int offset)
+    public String substring(int beginIndex)
     {
-        return new String(src, off + offset, len);
+        return substring(beginIndex, len);
     }
 
     /** @return a character at the specified position. */

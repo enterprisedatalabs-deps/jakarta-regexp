@@ -57,18 +57,20 @@ package org.apache.regexp;
  *
  */ 
 
-/** Encapsulates different types of character sources - String, InputStream, ...
+/**
+ * Encapsulates different types of character sources - String, InputStream, ...
  * Defines a set of common methods
  *
  * @author <a href="mailto:ales.novak@netbeans.com">Ales Novak</a>
+ * @version CVS $Id$
  */
 public interface CharacterIterator
 {
     /** @return a substring */
-    String substring(int offset, int length);
+    String substring(int beginIndex, int endIndex);
 
     /** @return a substring */
-    String substring(int offset);
+    String substring(int beginIndex);
 
     /** @return a character at the specified position. */
     char charAt(int pos);

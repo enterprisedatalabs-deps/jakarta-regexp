@@ -60,9 +60,11 @@ package org.apache.regexp;
 import java.io.InputStream;
 import java.io.IOException;
 
-/** Encapsulates InputStream, ...
+/**
+ * Encapsulates java.io.InputStream as CharacterIterator.
  *
  * @author <a href="mailto:ales.novak@netbeans.com">Ales Novak</a>
+ * @version CVS $Id$
  */
 public final class StreamCharacterIterator implements CharacterIterator
 {
@@ -84,12 +86,12 @@ public final class StreamCharacterIterator implements CharacterIterator
     }
 
     /** @return a substring */
-    public String substring(int offset, int length)
+    public String substring(int beginIndex, int endIndex)
     {
         try
         {
-            ensure(offset + length);
-            return buff.toString().substring(offset, length);
+            ensure(endIndex);
+            return buff.toString().substring(beginIndex, endIndex);
         }
         catch (IOException e)
         {
@@ -98,12 +100,12 @@ public final class StreamCharacterIterator implements CharacterIterator
     }
 
     /** @return a substring */
-    public String substring(int offset)
+    public String substring(int beginIndex)
     {
         try
         {
             readAll();
-            return buff.toString().substring(offset);
+            return buff.toString().substring(beginIndex);
         }
         catch (IOException e)
         {

@@ -57,9 +57,11 @@ package org.apache.regexp;
  *
  */ 
 
-/** Encapsulates String
+/**
+ * Encapsulates String as CharacterIterator.
  *
  * @author <a href="mailto:ales.novak@netbeans.com">Ales Novak</a>
+ * @version CVS $Id$
  */
 public final class StringCharacterIterator implements CharacterIterator
 {
@@ -73,15 +75,15 @@ public final class StringCharacterIterator implements CharacterIterator
     }
 
     /** @return a substring */
-    public String substring(int offset, int length)
+    public String substring(int beginIndex, int endIndex)
     {
-        return src.substring(offset, length);
+        return src.substring(beginIndex, endIndex);
     }
 
     /** @return a substring */
-    public String substring(int offset)
+    public String substring(int beginIndex)
     {
-        return src.substring(offset);
+        return src.substring(beginIndex);
     }
 
     /** @return a character at the specified position. */
