@@ -66,6 +66,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.ObjectOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ObjectInputStream;
+import java.io.StringBufferInputStream;
+import java.io.StringReader;
+import java.io.IOException;
 
 /**
  * Data driven (and optionally interactive) testing harness to exercise regular
@@ -84,8 +87,7 @@ public class RETest
     // A new line character.
     static final String NEW_LINE = System.getProperty( "line.separator" );
 
-    // Construct a matcher and a debug compiler
-    RE r = new RE();
+    // Construct a debug compiler
     REDebugCompiler compiler = new REDebugCompiler();
 
     /**
@@ -98,11 +100,14 @@ public class RETest
     {
         try
         {
-            test( args );
+            if (!test( args )) {
+                System.exit(1);
+            }
         }
         catch (Exception e)
         {
             e.printStackTrace();
+            System.exit(1);
         }
     }
 
@@ -147,6 +152,7 @@ public class RETest
      */
     void runInteractiveTests(String expr)
     {
+        RE r = new RE();
         try
         {
             // Compile expression
@@ -206,14 +212,26 @@ public class RETest
     void die(String s)
     {
         say("FATAL ERROR: " + s);
-        System.exit(0);
+        System.exit(-1);
     }
 
     /**
-    * Fail with an error.
-    * Will print a big failure message to System.out.
-    * @param s Failure description
-    */
+     * Fail with an error. Will print a big failure message to System.out.
+     *
+     * @param log Output before failure
+     * @param s Failure description
+     */
+    void fail(StringBuffer log, String s)
+    {
+        System.out.print(log.toString());
+        fail(s);
+    }
+
+    /**
+     * Fail with an error. Will print a big failure message to System.out.
+     *
+     * @param s Failure description
+     */
     void fail(String s)
     {
         failures++;
@@ -225,22 +243,11 @@ public class RETest
         say(s);
         say("");
         // make sure the writer gets flushed.
-        PrintWriter writer = new PrintWriter( System.out );
-        compiler.dumpProgram( writer );
-        writer.flush();
-        say("" + NEW_LINE + "");
-    }
-
-    /**
-     * Show a success
-     * @param s Success story
-     */
-    void success(String s)
-    {
-        if (showSuccesses)
-        {
-            show();
-            say("Success: " + s);
+        if (compiler != null) {
+            PrintWriter writer = new PrintWriter( System.out );
+            compiler.dumpProgram( writer );
+            writer.flush();
+            say("" + NEW_LINE + "");
         }
     }
 
@@ -250,16 +257,7 @@ public class RETest
      */
     void say(String s)
     {
-        System.out.println (s);
-    }
-
-    /**
-     * Show an expression
-     */
-    void show()
-    {
-        say("" + NEW_LINE + "-----------------------" + NEW_LINE + "");
-        say("Expression #" + (n) + " \"" + expr + "\" ");
+        System.out.println(s);
     }
 
     /**
@@ -276,23 +274,10 @@ public class RETest
         }
     }
 
-    // Pre-compiled regular expression "a*b"
-    char[] re1Instructions =
-    {
-        0x007c, 0x0000, 0x001a, 0x007c, 0x0000, 0x000d, 0x0041,
-        0x0001, 0x0004, 0x0061, 0x007c, 0x0000, 0x0003, 0x0047,
-        0x0000, 0xfff6, 0x007c, 0x0000, 0x0003, 0x004e, 0x0000,
-        0x0003, 0x0041, 0x0001, 0x0004, 0x0062, 0x0045, 0x0000,
-        0x0000,
-    };
-
-    REProgram re1 = new REProgram(re1Instructions);
-
     /*
-     * Current expression and number in automated test
-    */
-    String expr;
-    int n = 0;
+     * number in automated test
+     */
+    int testCount = 0;
 
     /*
      * Count of failures in automated test
@@ -307,218 +292,27 @@ public class RETest
     {
         long ms = System.currentTimeMillis();
 
-        // Simple test of pre-compiled regular expressions
-        RE r = new RE(re1);
-        say("a*b");
-        say("aaaab = " + r.match("aaab"));
-        showParens(r);
-        say("b = " + r.match("b"));
-        showParens(r);
-        say("c = " + r.match("c"));
-        showParens(r);
-        say("ccccaaaaab = " + r.match("ccccaaaaab"));
-        showParens(r);
-
-        r = new RE("a*b");
-        String[] s = r.split("xxxxaabxxxxbyyyyaaabzzz");
-        r = new RE("x+");
-        s = r.grep(s);
-        for (int i = 0; i < s.length; i++)
-        {
-            say("s[" + i + "] = " + s[i]);
-        }
-
-        r = new RE("a*b");
-        String s1 = r.subst("aaaabfooaaabgarplyaaabwackyb", "-");
-        say("s = " + s1);
-
         // Some unit tests
-        runAutomatedTests();
+        testPrecompiledRE();
+        testSplitAndGrep();
+        testSubst();
+        testOther();
 
         // Test from script file
         File testInput = new File(testDocument);
-        if (! testInput.exists())
+        if (! testInput.exists()) {
             throw new Exception ("Could not find: " + testDocument);
+        }
+
         BufferedReader br = new BufferedReader(new FileReader(testInput));
         try
         {
             // While input is available, parse lines
             while (br.ready())
             {
-                // Find next re test case
-                String number = "";
-                String yesno;
-                while (br.ready())
-                {
-                    number = br.readLine();
-                    if (number == null)
-                    {
-                        break;
-                    }
-                    number = number.trim();
-                    if (number.startsWith("#"))
-                    {
-                        break;
-                    }
-                    if (!number.equals(""))
-                    {
-                        say("Script error.  Line = " + number);
-                        System.exit(0);
-                    }
-                }
-
-                // Are we done?
-                if (!br.ready())
-                {
-                    break;
-                }
-
-                // Get expression
-                expr = br.readLine();
-                n++;
-                say("");
-                say(n + ". " + expr);
-                say("");
-
-                // Compile it
-                try
-                {
-                    r.setProgram(compiler.compile(expr));
-                }
-
-                // Some expressions *should* cause exceptions to be thrown
-                catch (Exception e)
-                {
-                    // Get expected result
-                    yesno = br.readLine().trim();
-
-                    // If it was supposed to be an error, report success and continue
-                    if (yesno.equals("ERR"))
-                    {
-                        say("   Match: ERR");
-                        success("Produces an error (" + e.toString() + "), as expected.");
-                        continue;
-                    }
-
-                    // Wasn't supposed to be an error
-                    String message = e.getMessage() == null ? e.toString() : e.getMessage();
-                    fail("Produces an unexpected exception \"" + message + "\"");
-                    e.printStackTrace();
-                }
-                catch (Error e)
-                {
-                    // Internal error happened
-                    fail("Compiler threw fatal error \"" + e.getMessage() + "\"");
-                    e.printStackTrace();
-                }
-
-                // Get string to match against
-                String matchAgainst = br.readLine().trim();
-                say("   Match against: '" + matchAgainst + "'");
-
-                // Expression didn't cause an expected error
-                if (matchAgainst.equals("ERR"))
-                {
-                    fail("Was expected to be an error, but wasn't.");
-                    continue;
-                }
-
-                // Try matching
-                try
-                {
-                    // Match against the string
-                    boolean b = r.match(matchAgainst);
-
-                    // Get expected result
-                    yesno = br.readLine().trim();
-
-                    // If match succeeded
-                    if (b)
-                    {
-                        // Status
-                        say("   Match: YES");
-
-                        // Match wasn't supposed to succeed
-                        if (yesno.equals("NO"))
-                        {
-                            fail("Matched \"" + matchAgainst + "\", when not expected to.");
-                        }
-                        else
-                        if (yesno.equals("YES"))
-                        {
-                            // Match succeeded as expected
-                            success("Matched \"" + matchAgainst + "\", as expected:");
-
-                            // Show subexpression registers
-                            if (showSuccesses)
-                            {
-                                showParens(r);
-                            }
-
-                            say("   Paren count: " + r.getParenCount());
-
-                            // Check registers against expected contents
-                            for (int p = 0; p < r.getParenCount(); p++)
-                            {
-                                // Get next register
-                                String register = br.readLine().trim();
-                                say("   Paren " + p + " : " + r.getParen(p));
-
-                                // Compare expected result with actual
-                                if (register.length() == 0 && r.getParen(p) == null)
-                                {
-                                    // Consider "" in test file equal to null
-                                } else
-                                if (!register.equals(r.getParen(p)))
-                                {
-                                    // Register isn't what it was supposed to be
-                                    fail("Register " + p + " should be = \"" + register + "\", but is \"" + r.getParen(p) + "\" instead.");
-                                }
-                            }
-                        }
-                        else
-                        {
-                            // Bad test script
-                            die("Test script error!");
-                        }
-                    }
-                    else
-                    {
-                        // Status
-                        say("   Match: NO");
-
-                        // Match failed
-                        if (yesno.equals("YES"))
-                        {
-                            // Should have failed
-                            fail("Did not match \"" + matchAgainst + "\", when expected to.");
-                        }
-                        else
-                        if (yesno.equals("NO"))
-                        {
-                            // Should have failed
-                            success("Did not match \"" + matchAgainst + "\", as expected.");
-                        }
-                        else
-                        {
-                            // Bad test script
-                            die("Test script error!");
-                        }
-                    }
-                }
-
-                // Matcher blew it
-                catch(Exception e)
-                {
-                    fail("Matcher threw exception: " + e.toString());
-                    e.printStackTrace();
-                }
-
-                // Internal error
-                catch(Error e)
-                {
-                    fail("Matcher threw fatal error \"" + e.getMessage() + "\"");
-                    e.printStackTrace();
+                RETestCase testcase = getNextTestCase(br);
+                if (testcase != null) {
+                    testcase.runTest();
                 }
             }
         }
@@ -534,14 +328,14 @@ public class RETest
         if (failures > 0) {
             say("*************** THERE ARE FAILURES! *******************");
         }
-        say("Tests complete.  " + n + " tests, " + failures + " failure(s).");
+        say("Tests complete.  " + testCount + " tests, " + failures + " failure(s).");
     }
 
     /**
      * Run automated unit test
      * @exception Exception thrown in case of error
      */
-    void runAutomatedTests() throws Exception
+    void testOther() throws Exception
     {
         // Serialization test 1: Compile regexp and serialize/deserialize it
         RE r = new RE("(a*)b");
@@ -553,9 +347,10 @@ public class RETest
         if (!r.match("aaab"))
         {
             fail("Did not match 'aaab' with deserialized RE.");
+        } else {
+            say("aaaab = true");
+            showParens(r);
         }
-        say("aaaab = true");
-        showParens(r);
 
         // Serialization test 2: serialize/deserialize used regexp
         out.reset();
@@ -570,9 +365,10 @@ public class RETest
         if (!r.match("aaab"))
         {
             fail("Did not match 'aaab' with deserialized RE.");
+        } else {
+            say("aaaab = true");
+            showParens(r);
         }
-        say("aaaab = true");
-        showParens(r);
 
         // Test MATCH_CASEINDEPENDENT
         r = new RE("abc(\\w*)");
@@ -582,42 +378,471 @@ public class RETest
         if (!r.match("abcddd"))
         {
             fail("Did not match 'abcddd'.");
+        } else {
+            say("abcddd = true");
+            showParens(r);
         }
-        say("abcddd = true");
-        showParens(r);
 
         if (!r.match("aBcDDdd"))
         {
             fail("Did not match 'aBcDDdd'.");
+        } else {
+            say("aBcDDdd = true");
+            showParens(r);
         }
-        say("aBcDDdd = true");
-        showParens(r);
 
         if (!r.match("ABCDDDDD"))
         {
             fail("Did not match 'ABCDDDDD'.");
+        } else {
+            say("ABCDDDDD = true");
+            showParens(r);
         }
-        say("ABCDDDDD = true");
-        showParens(r);
 
         // Test subst() with backreferences
         r = new RE("http://[\\.\\w\\-\\?/~_@&=%]+");
         String s = r.subst("visit us: http://www.apache.org!",
                            "1234<a href=\"$0\">$0</a>", RE.REPLACE_BACKREFERENCES);
-        if (!s.equals("visit us: 1234<a href=\"http://www.apache.org\">http://www.apache.org</a>!"))
-        {
-            fail("Wrong subst() result: " + s);
-        }
+        assertEquals("Wrong subst() result", "visit us: 1234<a href=\"http://www.apache.org\">http://www.apache.org</a>!", s);
 
         // Test subst() with backreferences without leading characters
         // before first backreference
         r = new RE("(.*?)=(.*)");
         s = r.subst("variable=value",
-                           "$1_test_$212", RE.REPLACE_BACKREFERENCES);
-        if (!s.equals("variable_test_value12"))
+                    "$1_test_$212", RE.REPLACE_BACKREFERENCES);
+        assertEquals("Wrong subst() result", "variable_test_value12", s);
+    }
+
+    private void testPrecompiledRE()
+    {
+        // Pre-compiled regular expression "a*b"
+        char[] re1Instructions =
         {
-            fail("Wrong subst() result: " + s);
+            0x007c, 0x0000, 0x001a, 0x007c, 0x0000, 0x000d, 0x0041,
+            0x0001, 0x0004, 0x0061, 0x007c, 0x0000, 0x0003, 0x0047,
+            0x0000, 0xfff6, 0x007c, 0x0000, 0x0003, 0x004e, 0x0000,
+            0x0003, 0x0041, 0x0001, 0x0004, 0x0062, 0x0045, 0x0000,
+            0x0000,
+        };
+
+        REProgram re1 = new REProgram(re1Instructions);
+
+        // Simple test of pre-compiled regular expressions
+        RE r = new RE(re1);
+        say("a*b");
+        boolean result = r.match("aaab");
+        say("aaab = " + result);
+        showParens(r);
+        if (!result) {
+            fail("\"aaab\" doesn't match to precompiled \"a*b\"");
         }
 
+        result = r.match("b");
+        say("b = " + result);
+        showParens(r);
+        if (!result) {
+            fail("\"b\" doesn't match to precompiled \"a*b\"");
+        }
+
+        result = r.match("c");
+        say("c = " + result);
+        showParens(r);
+        if (result) {
+            fail("\"c\" matches to precompiled \"a*b\"");
+        }
+
+        result = r.match("ccccaaaaab");
+        say("ccccaaaaab = " + result);
+        showParens(r);
+        if (!result) {
+            fail("\"ccccaaaaab\" doesn't match to precompiled \"a*b\"");
+        }
+    }
+
+    private void testSplitAndGrep()
+    {
+        String[] expected = {"xxxx", "xxxx", "yyyy", "zzz"};
+        RE r = new RE("a*b");
+        String[] s = r.split("xxxxaabxxxxbyyyyaaabzzz");
+        for (int i = 0; i < expected.length && i < s.length; i++) {
+            assertEquals("Wrong splitted part", expected[i], s[i]);
+        }
+        assertEquals("Wrong number of splitted parts", expected.length,
+                     s.length);
+
+        r = new RE("x+");
+        expected = new String[] {"xxxx", "xxxx"};
+        s = r.grep(s);
+        for (int i = 0; i < s.length; i++)
+        {
+            say("s[" + i + "] = " + s[i]);
+            assertEquals("Grep fails", expected[i], s[i]);
+        }
+        assertEquals("Wrong number of string found by grep", expected.length,
+                     s.length);
+    }
+
+    private void testSubst()
+    {
+        RE r = new RE("a*b");
+        String expected = "-foo-garply-wacky-";
+        String s1 = r.subst("aaaabfooaaabgarplyaaabwackyb", "-");
+        say("s = " + s1);
+        assertEquals("Wrong result of substitution", expected, s1);
+    }
+
+    public void assertEquals(String message, String expected, String actual)
+    {
+        if (expected != null && !expected.equals(actual)
+            || actual != null && !actual.equals(expected))
+        {
+            fail(message + " (expected \"" + expected
+                 + "\", actual \"" + actual + "\")");
+        }
+    }
+
+    public void assertEquals(String message, int expected, int actual)
+    {
+        if (expected != actual) {
+            fail(message + " (expected \"" + expected
+                 + "\", actual \"" + actual + "\")");
+        }
+    }
+
+    /**
+     * Converts yesno string to boolean.
+     * @param yesno string representation of expected result
+     * @return true if yesno is "YES", false if yesno is "NO"
+     *         stops program otherwise.
+     */
+    private boolean getExpectedResult(String yesno)
+    {
+        if ("NO".equals(yesno))
+        {
+            return false;
+        }
+        else if ("YES".equals(yesno))
+        {
+            return true;
+        }
+        else
+        {
+            // Bad test script
+            die("Test script error!");
+            return false; //to please javac
+        }
+    }
+
+    /**
+     * Finds next test description in a given script.
+     * @param br <code>BufferedReader</code> for a script file
+     * @return strign tag for next test description
+     * @exception IOException if some io problems occured
+     */
+    private String findNextTest(BufferedReader br) throws IOException
+    {
+        String number = "";
+
+        while (br.ready())
+        {
+            number = br.readLine();
+            if (number == null)
+            {
+                break;
+            }
+            number = number.trim();
+            if (number.startsWith("#"))
+            {
+                break;
+            }
+            if (!number.equals(""))
+            {
+                say("Script error.  Line = " + number);
+                System.exit(-1);
+            }
+        }
+        return number;
+    }
+
+    /**
+     * Creates testcase for the next test description in the script file.
+     * @param br <code>BufferedReader</code> for script file.
+     * @return a new tescase or null.
+     * @exception IOException if some io problems occured
+     */
+    private RETestCase getNextTestCase(BufferedReader br) throws IOException
+    {
+        // Find next re test case
+        final String tag = findNextTest(br);
+
+        // Are we done?
+        if (!br.ready())
+        {
+            return null;
+        }
+
+        // Get expression
+        final String expr = br.readLine();
+
+        // Get test information
+        final String matchAgainst = br.readLine();
+        final boolean badPattern = "ERR".equals(matchAgainst);
+        boolean shouldMatch = false;
+        int expectedParenCount = 0;
+        String[] expectedParens = null;
+        
+        if (!badPattern) {
+            shouldMatch = getExpectedResult(br.readLine().trim());
+            if (shouldMatch) {
+                expectedParenCount = Integer.parseInt(br.readLine().trim());
+                expectedParens = new String[expectedParenCount];
+                for (int i = 0; i < expectedParenCount; i++) {
+                    expectedParens[i] = br.readLine();
+                }
+            }
+        }
+
+        return new RETestCase(this, tag, expr, matchAgainst, badPattern,
+                              shouldMatch, expectedParens);
+    }
+}
+
+final class RETestCase
+{
+    final private StringBuffer log = new StringBuffer();
+    final private int number;
+    final private String tag; // number from script file
+    final private String pattern;
+    final private String toMatch;
+    final private boolean badPattern;
+    final private boolean shouldMatch;
+    final private String[] parens;
+    final private RETest test;
+    private RE regexp;
+
+    public RETestCase(RETest test, String tag, String pattern,
+                      String toMatch, boolean badPattern,
+                      boolean shouldMatch, String[] parens)
+    {
+        this.number = ++test.testCount;
+        this.test = test;
+        this.tag = tag;
+        this.pattern = pattern;
+        this.toMatch = toMatch;
+        this.badPattern = badPattern;
+        this.shouldMatch = shouldMatch;
+        if (parens != null) {
+            this.parens = new String[parens.length];
+            for (int i = 0; i < parens.length; i++) {
+                this.parens[i] = parens[i];
+            }
+        } else {
+            this.parens = null;
+        }
+    }
+
+    public void runTest()
+    {
+        test.say(tag + "(" + number + "): " + pattern);
+        if (testCreation()) {
+            testMatch();
+        }
+    }
+
+    boolean testCreation()
+    {
+        try
+        {
+            // Compile it
+            regexp = new RE();
+            regexp.setProgram(test.compiler.compile(pattern));
+            // Expression didn't cause an expected error
+            if (badPattern)
+            {
+                test.fail(log, "Was expected to be an error, but wasn't.");
+                return false;
+            }
+
+            return true;
+        }
+        // Some expressions *should* cause exceptions to be thrown
+        catch (Exception e)
+        {
+            // If it was supposed to be an error, report success and continue
+            if (badPattern)
+            {
+                log.append("   Match: ERR\n");
+                success("Produces an error (" + e.toString() + "), as expected.");
+                return false;
+            }
+
+            // Wasn't supposed to be an error
+            String message = (e.getMessage() == null) ? e.toString() : e.getMessage();
+            test.fail(log, "Produces an unexpected exception \"" + message + "\"");
+            e.printStackTrace();
+        }
+        catch (Error e)
+        {
+            // Internal error happened
+            test.fail(log, "Compiler threw fatal error \"" + e.getMessage() + "\"");
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    private void testMatch()
+    {
+        log.append("   Match against: '" + toMatch + "'\n");
+        // Try regular matching
+        try
+        {
+            // Match against the string
+            boolean result = regexp.match(toMatch);
+            log.append("   Matched: " + (result ? "YES" : "NO") + "\n");
+
+            // Check result, parens, and iterators
+            if (checkResult(result) && (!shouldMatch || checkParens()))
+            {
+                // test match(CharacterIterator, int)
+                // for every CharacterIterator implementation.
+                log.append("   Match using StringCharacterIterator\n");
+                if (!tryMatchUsingCI(new StringCharacterIterator(toMatch)))
+                    return;
+
+                log.append("   Match using CharacterArrayCharacterIterator\n");
+                if (!tryMatchUsingCI(new CharacterArrayCharacterIterator(toMatch.toCharArray(), 0, toMatch.length())))
+                    return;
+
+                log.append("   Match using StreamCharacterIterator\n");
+                if (!tryMatchUsingCI(new StreamCharacterIterator(new StringBufferInputStream(toMatch))))
+                    return;
+
+                log.append("   Match using ReaderCharacterIterator\n");
+                if (!tryMatchUsingCI(new ReaderCharacterIterator(new StringReader(toMatch))))
+                    return;
+            }
+        }
+        // Matcher blew it
+        catch(Exception e)
+        {
+            test.fail(log, "Matcher threw exception: " + e.toString());
+            e.printStackTrace();
+        }
+        // Internal error
+        catch(Error e)
+        {
+            test.fail(log, "Matcher threw fatal error \"" + e.getMessage() + "\"");
+            e.printStackTrace();
+        }
+    }
+
+    private boolean checkResult(boolean result)
+    {
+        // Write status
+        if (result == shouldMatch) {
+            success((shouldMatch ? "Matched" : "Did not match")
+                    + " \"" + toMatch + "\", as expected:");
+            return true;
+        } else {
+            if (shouldMatch) {
+                test.fail(log, "Did not match \"" + toMatch + "\", when expected to.");
+            } else {
+                test.fail(log, "Matched \"" + toMatch + "\", when not expected to.");
+            }
+            return false;
+        }
+    }
+
+    private boolean checkParens()
+    {
+        // Show subexpression registers
+        if (test.showSuccesses)
+        {
+            test.showParens(regexp);
+        }
+
+        log.append("   Paren count: " + regexp.getParenCount() + "\n");
+        if(!assertEquals(log, "Wrong number of parens", parens.length, regexp.getParenCount()))
+        {
+            return false;
+        }
+
+        // Check registers against expected contents
+        for (int p = 0; p < regexp.getParenCount(); p++)
+        {
+            log.append("   Paren " + p + ": " + regexp.getParen(p) + "\n");
+
+            // Compare expected result with actual
+            if (parens[p].length() == 0 && regexp.getParen(p) == null)
+            {
+                // Consider "" in test file equal to null
+                continue;
+            }
+            if (!assertEquals(log, "Wrong register " + p, parens[p], regexp.getParen(p)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    boolean tryMatchUsingCI(CharacterIterator matchAgainst)
+    {
+        try {
+            boolean result = regexp.match(matchAgainst, 0);
+            log.append("   Match: " + (result ? "YES" : "NO") + "\n");
+            return checkResult(result) && (!shouldMatch || checkParens());
+        }
+        // Matcher blew it
+        catch(Exception e)
+        {
+            test.fail(log, "Matcher threw exception: " + e.toString());
+            e.printStackTrace();
+        }
+        // Internal error
+        catch(Error e)
+        {
+            test.fail(log, "Matcher threw fatal error \"" + e.getMessage() + "\"");
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean assertEquals(StringBuffer log, String message, String expected, String actual)
+    {
+        if (expected != null && !expected.equals(actual)
+            || actual != null && !actual.equals(expected))
+        {
+            test.fail(log, message + " (expected \"" + expected
+                      + "\", actual \"" + actual + "\")");
+            return false;
+        }
+        return true;
+    }
+
+    public boolean assertEquals(StringBuffer log, String message, int expected, int actual)
+    {
+        if (expected != actual) {
+            test.fail(log, message + " (expected \"" + expected
+                      + "\", actual \"" + actual + "\")");
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Show a success
+     * @param s Success story
+     */
+    void success(String s)
+    {
+        if (test.showSuccesses)
+        {
+            test.say("" + RETest.NEW_LINE + "-----------------------" + RETest.NEW_LINE + "");
+            test.say("Expression #" + (number) + " \"" + pattern + "\" ");
+            test.say("Success: " + s);
+        }
     }
 }

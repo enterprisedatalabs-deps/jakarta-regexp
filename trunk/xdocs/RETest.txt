@@ -2,6 +2,7 @@
 abc
 abc
 YES
+1
 abc
 
 #2
@@ -23,42 +24,49 @@ NO
 abc
 xabcy
 YES
+1
 abc
 
 #6
 abc
 ababc
 YES
+1
 abc
 
 #7
 ab*c
 abc
 YES
+1
 abc
 
 #8
 ab*bc
 abc
 YES
+1
 abc
 
 #9
 ab*bc
 abbc
 YES
+1
 abbc
 
 #10
 ab*bc
 abbbbc
 YES
+1
 abbbbc
 
 #11
 ab+bc
 abbc
 YES
+1
 abbc
 
 #12
@@ -75,18 +83,21 @@ NO
 ab+bc
 abbbbc
 YES
+1
 abbbbc
 
 #15
 ab?bc
 abbc
 YES
+1
 abbc
 
 #16
 ab?bc
 abc
 YES
+1
 abc
 
 #17
@@ -98,24 +109,28 @@ NO
 ab?c
 abc
 YES
+1
 abc
 
 #19
 a.c
 abc
 YES
+1
 abc
 
 #20
 a.c
 axc
 YES
+1
 axc
 
 #21
 a.*c
 axyzc
 YES
+1
 axyzc
 
 #22
@@ -132,6 +147,7 @@ NO
 a[bc]d
 abd
 YES
+1
 abd
 
 #25
@@ -143,12 +159,14 @@ NO
 a[b-d]e
 ace
 YES
+1
 ace
 
 #27
 a[b-d]
 aac
 YES
+1
 ac
 
 #28
@@ -159,12 +177,14 @@ ERR
 a[-b]
 aa
 YES
+1
 aa
 
 #30
 a[b-]
 ac
 YES
+1
 ac
 
 #31
@@ -187,6 +207,7 @@ ERR
 a[^bc]d
 aed
 YES
+1
 aed
 
 #36
@@ -198,18 +219,21 @@ NO
 ab|cd
 abc
 YES
+1
 ab
 
 #38
 ab|cd
 abcd
 YES
+1
 ab
 
 #39
 ab|cd
 bcda
 YES
+1
 cd
 
 #40
@@ -220,6 +244,7 @@ ERR
 ()ef
 ef
 YES
+2
 ef
 
 
@@ -243,24 +268,28 @@ ERR
 a\(b
 a(b
 YES
+1
 a(b
 
 #47
 a\(*b
 ab
 YES
+1
 ab
 
 #48
 a\(*b
 a((b
 YES
+1
 a((b
 
 #49
 a\\b
 a\b
 YES
+1
 a\b
 
 #50
@@ -275,6 +304,7 @@ ERR
 ((a))
 abc
 YES
+3
 a
 a
 a
@@ -283,6 +313,7 @@ a
 (a)b(c)
 abc
 YES
+3
 abc
 a
 c
@@ -291,6 +322,7 @@ c
 a+b+c
 aabbabc
 YES
+1
 abc
 
 #55
@@ -305,12 +337,14 @@ ERR
 a*
 aaaa
 YES
+1
 aaaa
 
 #58
 a*
 baaaa
 YES
+1
 
 
 #59
@@ -329,6 +363,7 @@ ERR
 (ab|cd)e
 abcde
 YES
+2
 cde
 cd
 
@@ -336,30 +371,35 @@ cd
 [abhgefdc]ij
 hij
 YES
+1
 hij
 
 #64
 ab*
 xabyabbbz
 YES
+1
 ab
 
 #65
 ab*
 xayabbbz
 YES
+1
 a
 
 #66
 abcd*efg
 abcdefg
 YES
+1
 abcdefg
 
 #67
 (ab|ab*)bc
 abc
 YES
+2
 abc
 a
 
@@ -368,6 +408,7 @@ a
 (a|b|c|d|e)f
 ef
 YES
+2
 ef
 e
 
@@ -375,12 +416,14 @@ e
 a|b|c|d|e
 e
 YES
+1
 e
 
 #70
 (.*)c(.*)
 abcde
 YES
+3
 abcde
 ab
 de
@@ -389,6 +432,7 @@ de
 \((.*), (.*)\)
 (a, b)
 YES
+3
 (a, b)
 a
 b
@@ -397,6 +441,7 @@ b
 a(bc)d
 abcd
 YES
+2
 abcd
 bc
 
@@ -404,12 +449,14 @@ bc
 a*
 x
 YES
+1
 
 
 #74
 ([abc])*d
 abbbcd
 YES
+2
 abbbcd
 c
 
@@ -417,12 +464,14 @@ c
 a*
 
 YES
+1
 
 
 #76
 ([abc])*bcd
 abcd
 YES
+2
 abcd
 a
 
@@ -430,6 +479,7 @@ a
 (a|b)c*d
 abcd
 YES
+2
 bcd
 b
 
@@ -437,6 +487,7 @@ b
 a([bc]*)c*
 abc
 YES
+2
 abc
 bc
 
@@ -444,12 +495,14 @@ bc
 [a-zA-Z_][a-zA-Z0-9_]*
 alpha
 YES
+1
 alpha
 
 #80
 ((a)(b)c)(d)
 abcd
 YES
+5
 abcd
 abc
 a
@@ -460,6 +513,7 @@ d
 (ab|a)b*c
 abc
 YES
+2
 abc
 ab
 
@@ -476,6 +530,7 @@ ERR
 (((((((((a)))))))))
 a
 YES
+10
 a
 a
 a
@@ -496,12 +551,14 @@ NO
 abcd
 abcd
 YES
+1
 abcd
 
 #87
 a[-]?c
 abc
 YES
+1
 abc
 
 #88
@@ -513,18 +570,21 @@ NO
 multiple words
 multiple words, yeah
 YES
+1
 multiple words
 
 #90
 a[bcd]*dcdcde
 adcdcde
 YES
+1
 adcdcde
 
 #91
 a([bc]*)(c*d)
 abcd
 YES
+3
 abcd
 bc
 d
@@ -533,6 +593,7 @@ d
 a([bc]+)(c*d)
 abcd
 YES
+3
 abcd
 bc
 d
@@ -541,6 +602,7 @@ d
 a([bc]*)(c+d)
 abcd
 YES
+3
 abcd
 b
 cd
@@ -562,6 +624,7 @@ ERR
 ^abc$
 abc
 YES
+1
 abc
 
 #98
@@ -573,6 +636,7 @@ NO
 ^abc
 abcc
 YES
+1
 abc
 
 #100
@@ -584,18 +648,21 @@ NO
 abc$
 aabc
 YES
+1
 abc
 
 #102
 ^
 abc
 YES
+1
 
 
 #103
 $
 abc
 YES
+1
 
 #104
 $b
@@ -606,6 +673,7 @@ NO
 (a+|b)*
 ab
 YES
+2
 ab
 b
 
@@ -613,6 +681,7 @@ b
 (a+|b)+
 ab
 YES
+2
 ab
 b
 
@@ -620,6 +689,7 @@ b
 (a+|b)?
 ab
 YES
+2
 a
 a
 
@@ -635,6 +705,7 @@ ERR
 [^ab]*
 cde
 YES
+1
 cde
 
 #111
@@ -646,6 +717,7 @@ NO
 ^a(bc+|b[eh])g|.h$
 abh
 YES
+1
 bh
 
 
@@ -653,6 +725,7 @@ bh
 (bc+d$|ef*g.|h?i(j|k))
 effgz
 YES
+2
 effgz
 effgz
 
@@ -661,6 +734,7 @@ effgz
 (bc+d$|ef*g.|h?i(j|k))
 ij
 YES
+3
 ij
 ij
 j
@@ -680,6 +754,7 @@ NO
 (bc+d$|ef*g.|h?i(j|k))
 reffgz
 YES
+2
 effgz
 effgz
 
@@ -687,6 +762,7 @@ effgz
 a*b\s+c
 aaaab    c
 YES
+1
 aaaab    c
 
 #119
@@ -698,6 +774,7 @@ NO
 a*(b*c*)
 aabbcc
 YES
+2
 aabbcc
 bbcc
 
@@ -705,18 +782,21 @@ bbcc
 a?b+c*
 b
 YES
+1
 b
 
 #122
 \d+
 99
 YES
+1
 99
 
 #123
 ^[:javastart:]+[:javapart:]+$
 javaIdentifier0
 YES
+1
 javaIdentifier0
 
 #124
@@ -728,12 +808,14 @@ NO
 [a-e]?d\\e
 yyzabecd\eyyz
 YES
+1
 cd\e
 
 #126
 ((\w+)/)*(\w+)
 foo/bar/baz
 YES
+4
 foo/bar/baz
 bar/
 bar
@@ -743,6 +825,7 @@ baz
 i am a green (giant|man|martian)
 i am a green man
 YES
+2
 i am a green man
 man
 
@@ -750,6 +833,7 @@ man
 ([a-c]+?)c
 abcabcabc
 YES
+2
 abc
 ab
 
@@ -757,6 +841,7 @@ ab
 ([ab]*?)b
 aaaaabaaaababab
 YES
+2
 aaaaab
 aaaaa
 
@@ -764,6 +849,7 @@ aaaaa
 ([ab]*)b
 aaaaabaaaababab
 YES
+2
 aaaaabaaaababab
 aaaaabaaaababa
 
@@ -771,12 +857,14 @@ aaaaabaaaababa
 ([ab]??)b
 bb
 YES
+2
 b
 
 #132
 (c[ab]?)b
 cbb
 YES
+2
 cbb
 cb
 
@@ -784,6 +872,7 @@ cb
 (c[ab]??)b
 cbb
 YES
+2
 cb
 c
 
@@ -791,6 +880,7 @@ c
 (c[ab]*?)b
 cbb
 YES
+2
 cb
 c
 
@@ -798,6 +888,7 @@ c
 [:digit:]+
 789
 YES
+1
 789
 
 #136
@@ -809,6 +900,7 @@ NO
 [:xdigit:]+
 ffe5a
 YES
+1
 ffe5a
 
 #138
@@ -819,6 +911,7 @@ ERR
 (wee|week)(knights|knight)
 weeknights
 YES
+3
 weeknights
 wee
 knights
@@ -827,6 +920,7 @@ knights
 (ac*)c*d[ac]*\1
 acdacaa
 YES
+2
 acdac
 ac
 
@@ -834,6 +928,7 @@ ac
 (a.*b)(a.*b)
 accbaccccb
 YES
+3
 accbaccccb
 accb
 accccb
@@ -842,6 +937,7 @@ accccb
 (.)=\1
 x=x
 YES
+2
 x=x
 x
 
@@ -849,6 +945,7 @@ x
 ([ab])=\1
 a=a
 YES
+2
 a=a
 a
 
@@ -856,6 +953,7 @@ a
 ([ab]+)=\1
 abba=abba
 YES
+2
 abba=abba
 abba
 
@@ -863,18 +961,21 @@ abba
 \u004a
 J
 YES
+1
 J
 
 #146
 \x4a
 J
 YES
+1
 J
 
 #147
 \[([:javastart:][:javapart:]*)\]
 foo[bar]baz
 YES
+2
 [bar]
 bar
 
@@ -882,6 +983,7 @@ bar
 (\s*\w+)?
   aa
 YES
+2
   aa
   aa
 
@@ -889,30 +991,35 @@ YES
 (?:a)
 a
 YES
+1
 a
 
 #150
 (?:a)
 aa
 YES
+1
 a
 
 #151
 (?:\w)
 abc
 YES
+1
 a
 
 #152
 (?:\w\s\w)+
 a b c
 YES
+1
 a b
 
 #153
 (a\w)(?:,(a\w))+
 ab,ac,ad
 YES
+3
 ab,ac,ad
 ab
 ad
@@ -921,6 +1028,7 @@ ad
 z(\w\s+(?:\w\s+\w)+)z
 za   b bc   cd     dz
 YES
+2
 za   b bc   cd     dz
 a   b bc   cd     d
 
@@ -928,6 +1036,7 @@ a   b bc   cd     d
 (([hH][tT]{2}[pP]|[fF][tT][pP]):\/\/)?[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)*
 http://www.test.com
 YES
+4
 http://www.test.com
 http://
 http
@@ -937,6 +1046,7 @@ http
 ((?:[hH][tT]{2}[pP]|[fF][tT][pP]):\/\/)?[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)*
 ftp://www.test.com
 YES
+3
 ftp://www.test.com
 ftp://
 .com
@@ -945,6 +1055,7 @@ ftp://
 (([hH][tT]{2}[pP]|[fF][tT][pP]):\/\/)?[a-zA-Z0-9\-]+(?:\.[a-zA-Z0-9\-]+)*
 htTp://www.test.com
 YES
+3
 htTp://www.test.com
 htTp://
 htTp
@@ -953,6 +1064,7 @@ htTp
 (?:([hH][tT]{2}[pP]|[fF][tT][pP]):\/\/)?[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)*
 FTP://www.test.com
 YES
+3
 FTP://www.test.com
 FTP
 .com
@@ -966,6 +1078,7 @@ NO
 ^(?:(?:[hH][tT]{2}[pP]|[fF][tT][pP]):\/\/)?[a-zA-Z0-9\-]+(?:\.[a-zA-Z0-9\-]+)*$
 FtP://www.test.com
 YES
+1
 FtP://www.test.com
 
 #161
@@ -977,24 +1090,28 @@ NO
 ^(?:(?:[hH][tT]{2}[pP]|[fF][tT][pP]):\/\/)?[a-zA-Z0-9\-]+(?:\.[a-zA-Z0-9\-]+)*$
 www.test.com
 YES
+1
 www.test.com
 
 #163
 abc.*?x+yz
 abcaaaaaxyzbbbbxyz
 YES
+1
 abcaaaaaxyz
 
 #164
 abc.+?x+yz
 abcaaaaaxyzbbbbxyz
 YES
+1
 abcaaaaaxyz
 
 #165
 a.+?(c|d)
 aaaacaaaaad
 YES
+2
 aaaac
 c
 
@@ -1002,6 +1119,7 @@ c
 a.+(c|d)
 aaaacaaaaad
 YES
+2
 aaaacaaaaad
 d
 
@@ -1009,12 +1127,14 @@ d
 a+?b+?c+?
 aaabccaaabbbccc
 YES
+1
 aaabc
 
 #168
 a(.+)b(.+)c(.+)d(.+)e(.+)f(.+)g(.+)h(.+)i(.+)j(.+)k(.+)l(.+)m(.+)n(.+)o(.+)p(.+)q(.+)r
 a01b02c03d04e05f06g07h08i09j10k11l12m13n14o15p16q17r
 YES
+18
 a01b02c03d04e05f06g07h08i09j10k11l12m13n14o15p16q17r
 01
 02
@@ -1048,35 +1168,41 @@ NO
 [^ac]+
 bd
 YES
+1
 bd
 
 #172
 [^ca]+
 bd
 YES
+1
 bd
 
 #173
 [^ac]+
 acb
 YES
+1
 b
 
 #174
 [a-z]{0,3}
 123abcdefg123
 YES
+1
 
 #175
 ab{0,1}a
 aa
 YES
+1
 aa
 
 #176
 ab{0,1}a
 aba
 YES
+1
 aba
 
 #177
@@ -1088,18 +1214,21 @@ NO
 ab{0,2}a
 aa
 YES
+1
 aa
 
 #179
 ab{0,2}a
 aba
 YES
+1
 aba
 
 #180
 ab{0,2}a
 abba
 YES
+1
 abba
 
 #181
@@ -1116,6 +1245,7 @@ NO
 ab{1,1}a
 aba
 YES
+1
 aba
 
 #184
@@ -1132,12 +1262,14 @@ NO
 ab{1,2}a
 aba
 YES
+1
 aba
 
 #187
 ab{1,2}a
 abba
 YES
+1
 abba
 
 #188
@@ -1149,18 +1281,21 @@ NO
 ab{0,}a
 aa
 YES
+1
 aa
 
 #190
 ab{0,}a
 aba
 YES
+1
 aba
 
 #191
 ab{0,}a
 abba
 YES
+1
 abba
 
 #192
@@ -1172,12 +1307,14 @@ NO
 ab{1,}a
 aba
 YES
+1
 aba
 
 #194
 ab{1,}a
 abba
 YES
+1
 abba
 
 #195
@@ -1189,6 +1326,7 @@ NO
 ab{1}a
 aba
 YES
+1
 aba
 
 #197
@@ -1200,6 +1338,7 @@ NO
 ab{0}a
 aa
 YES
+1
 aa
 
 #199
@@ -1221,6 +1360,7 @@ NO
 ab{2}a
 abba
 YES
+1
 abba
 
 #203
@@ -1230,38 +1370,44 @@ NO
 
 #204
 [ \-]
- -
+-
 YES
- -
+1
+-
 
 #205
 [a-z0-9\.\-]+
 {regexp-1.2}
 YES
+1
 regexp-1.2
 
 #206
 [a-z0-9\-\.]+
 {regexp-1.2}
 YES
+1
 regexp-1.2
 
 #207
 [a-z\-0-9\.]+
 {regexp-1.2}
 YES
+1
 regexp-1.2
 
 #208
 \w+
 a_b
 YES
+1
 a_b
 
 #209
 ([0123])??((((1st)|(2nd))|(3rd))|(\dth))
 1st
 YES
+6
 1st
 
 1st
@@ -1273,6 +1419,7 @@ YES
 [^\s\]'<>(),;:\.\[]
 -
 YES
+1
 -
 
 #211
@@ -1284,12 +1431,14 @@ NO
 [^\s\(\)<>@,;:\\\"\.\[\]]
 -
 YES
+1
 -
 
 #213
 a{0,1}b{0,1}c{0,1}d{0,1}e{0,1}f{0,1}g{0,1}h{0,1}i{0,1}j{0,1}k{0,1}l{0,1}
 acghij
 YES
+1
 acghij
 
 #214
@@ -1297,9 +1446,11 @@ acghij
 012
 YES
 1
+1
 
 #215
 [^02468ACEGIKMOQSUW]
 UVW
 YES
+1
 V
