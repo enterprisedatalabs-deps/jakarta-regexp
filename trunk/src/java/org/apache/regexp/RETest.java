@@ -358,6 +358,26 @@ public class RETest
             showParens(r);
         }
 
+        r = new RE("(A*)b\\1");
+        r.setMatchFlags(RE.MATCH_CASEINDEPENDENT);
+        if (!r.match("AaAaaaBAAAAAA"))
+        {
+            fail("Did not match 'AaAaaaBAAAAAA'.");
+        } else {
+            say("AaAaaaBAAAAAA = true");
+            showParens(r);
+        }
+
+        r = new RE("[A-Z]*");
+        r.setMatchFlags(RE.MATCH_CASEINDEPENDENT);
+        if (!r.match("CaBgDe12"))
+        {
+            fail("Did not match 'CaBgDe12'.");
+        } else {
+            say("CaBgDe12 = true");
+            showParens(r);
+        }
+
         // Test MATCH_MULTILINE. Test for eol/bol symbols.
         r = new RE("^abc$", RE.MATCH_MULTILINE);
         if (!r.match("\nabc")) {
@@ -602,7 +622,7 @@ public class RETest
         boolean shouldMatch = false;
         int expectedParenCount = 0;
         String[] expectedParens = null;
-        
+
         if (!badPattern) {
             shouldMatch = getExpectedResult(br.readLine().trim());
             if (shouldMatch) {
@@ -769,7 +789,7 @@ final class RETestCase
     private boolean checkParens()
     {
         // Show subexpression registers
-        if (test.showSuccesses)
+        if (RETest.showSuccesses)
         {
             test.showParens(regexp);
         }
@@ -850,7 +870,7 @@ final class RETestCase
      */
     void success(String s)
     {
-        if (test.showSuccesses)
+        if (RETest.showSuccesses)
         {
             test.say("" + RETest.NEW_LINE + "-----------------------" + RETest.NEW_LINE + "");
             test.say("Expression #" + (number) + " \"" + pattern + "\" ");
