@@ -98,7 +98,7 @@ public class RECompiler
     static final char ESC_CLASS    = 0xfffd;            // Escape represents a whole class of characters
 
     // {m,n} stacks
-    static final int maxBrackets = 10;                  // Maximum number of bracket pairs
+    int maxBrackets = 10;                               // Maximum number of bracket pairs
     static final int bracketUnbounded = -1;             // Unbounded value
     int brackets = 0;                                   // Number of bracket sets
     int[] bracketStart = null;                          // Starting point
@@ -288,6 +288,33 @@ public class RECompiler
                 bracketStart[i] = bracketEnd[i] = bracketMin[i] = bracketOpt[i] = -1;
             }
         }
+    }
+
+    /** Enlarge storage for brackets only as needed. */
+    synchronized void reallocBrackets() {
+        // trick the tricky
+        if (bracketStart == null) {
+            allocBrackets();
+        }
+
+        int new_size = maxBrackets * 2;
+        int[] new_bS = new int[new_size];
+        int[] new_bE = new int[new_size];
+        int[] new_bM = new int[new_size];
+        int[] new_bO = new int[new_size];
+        // Initialize to invalid values
+        for (int i=brackets; i<new_size; i++) {
+            new_bS[i] = new_bE[i] = new_bM[i] = new_bO[i] = -1;
+        }
+        System.arraycopy(bracketStart,0, new_bS,0, brackets);
+        System.arraycopy(bracketEnd,0,   new_bE,0, brackets);
+        System.arraycopy(bracketMin,0,   new_bM,0, brackets);
+        System.arraycopy(bracketOpt,0,   new_bO,0, brackets);
+        bracketStart = new_bS;
+        bracketEnd   = new_bE;
+        bracketMin   = new_bM;
+        bracketOpt   = new_bO;
+        maxBrackets  = new_size;
     }
 
     /**
@@ -1026,7 +1053,7 @@ public class RECompiler
                     {
                         if (brackets >= maxBrackets)
                         {
-                            syntaxError("Too many bracketed closures (limit is 10)");
+                            reallocBrackets();
                         }
                         bracketStart[brackets] = idx;
                         bracket();
