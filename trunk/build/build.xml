@@ -21,7 +21,7 @@
     <!-- =================================================================== -->
     <property name="ant.home" value="."/>
     <property name="Name" value="Jakarta-Regexp"/>
-    <property name="year" value="2001-2002"/>
+    <property name="year" value="2001-2003"/>
     <property name="version" value="1.3-dev"/>
     <property name="project" value="jakarta-regexp"/>
 
@@ -218,6 +218,13 @@
         <taskdef name="anakia" classname="org.apache.velocity.anakia.AnakiaTask">
           <classpath refid="classpath"/>
         </taskdef>
+
+        <copy todir="${docs.src}/stylesheets" filtering="no">
+            <fileset dir="${jakarta-site2.dir}/xdocs/stylesheets">
+                <include name="site.vsl"/>
+            </fileset>
+        </copy>
+
         <anakia basedir="${docs.src}" destdir="${docs.dest}/"
              extension=".html" style="./site.vsl"
              projectFile="stylesheets/project.xml"
@@ -241,5 +248,4 @@
             </fileset>
         </copy>
     </target>
-
 </project>
