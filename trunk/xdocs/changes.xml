@@ -35,6 +35,9 @@
 
 <h3>Version 1.4-dev</h3>
 <ul>
+<li>Fixed Bug 
+    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=2121">2121</a>:
+    '.' or '-' in bracket expression gives unexpected results (VG)</li>
 <li>Regexp is relicensed to <a href="http://www.apache.org/licenses/LICENSE-2.0">
     Apache License, Version 2.0</a> (VG)</li>
 <li>Fixed Bug 

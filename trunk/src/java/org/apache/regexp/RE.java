@@ -28,25 +28,19 @@ import java.util.Vector;
  * syntax of regular expression patterns are given below.
  *
  * <p>
- *
  * To compile a regular expression (RE), you can simply construct an RE
  * matcher object from the string specification of the pattern, like this:
  *
  * <pre>
- *
  *  RE r = new RE("a*b");
- *
  * </pre>
  *
  * <p>
- *
  * Once you have done this, you can call either of the RE.match methods to
  * perform matching on a String.  For example:
  *
  * <pre>
- *
  *  boolean matched = r.match("aaaab");
- *
  * </pre>
  *
  * will cause the boolean matched to be set to true because the
@@ -59,27 +53,19 @@ import java.util.Vector;
  * something like "xaaaab", you would get results like this:
  *
  * <pre>
- *
  *  RE r = new RE("(a*)b");                  // Compile expression
  *  boolean matched = r.match("xaaaab");     // Match against "xaaaab"
- *
- * <br>
  *
  *  String wholeExpr = r.getParen(0);        // wholeExpr will be 'aaaab'
  *  String insideParens = r.getParen(1);     // insideParens will be 'aaaa'
  *
- * <br>
- *
- *  int startWholeExpr = r.getParenStart(0);   // startWholeExpr will be index 1
- *  int endWholeExpr = r.getParenEnd(0);       // endWholeExpr will be index 6
- *  int lenWholeExpr = r.getParenLength(0);    // lenWholeExpr will be 5
- *
- * <br>
+ *  int startWholeExpr = r.getParenStart(0); // startWholeExpr will be index 1
+ *  int endWholeExpr = r.getParenEnd(0);     // endWholeExpr will be index 6
+ *  int lenWholeExpr = r.getParenLength(0);  // lenWholeExpr will be 5
  *
  *  int startInside = r.getParenStart(1);    // startInside will be index 1
  *  int endInside = r.getParenEnd(1);        // endInside will be index 5
  *  int lenInside = r.getParenLength(1);     // lenInside will be 4
- *
  * </pre>
  *
  * You can also refer to the contents of a parenthesized expression
@@ -88,24 +74,17 @@ import java.util.Vector;
  * denoted by \1, the second by \2 and so on.  So the expression:
  *
  * <pre>
- *
  *  ([0-9]+)=\1
- *
  * </pre>
  *
  * will match any string of the form n=n (like 0=0 or 2=2).
  *
  * <p>
- *
  * The full regular expression syntax accepted by RE is described here:
  *
  * <pre>
  *
- * <br>
- *
  *  <b><font face=times roman>Characters</font></b>
- *
- * <br>
  *
  *    <i>unicodeChar</i>   Matches any identical unicode character
  *    \                    Used to quote a meta-character (like '*')
@@ -118,21 +97,23 @@ import java.util.Vector;
  *    \r                   Matches an ASCII return character
  *    \f                   Matches an ASCII form feed character
  *
- * <br>
  *
  *  <b><font face=times roman>Character Classes</font></b>
- *
- * <br>
  *
  *    [abc]                Simple character class
  *    [a-zA-Z]             Character class with ranges
  *    [^abc]               Negated character class
+ * </pre>
  *
+ * <b>NOTE:</b> Incomplete ranges will be interpreted as &quot;starts
+ * from zero&quot; or &quot;ends with last character&quot;.
  * <br>
+ * I.e. [-a] is the same as [\\u0000-a], and [a-] is the same as [a-\\uFFFF],
+ * [-] means &quot;all characters&quot;.
+ *
+ * <pre>
  *
  *  <b><font face=times roman>Standard POSIX Character Classes</font></b>
- *
- * <br>
  *
  *    [:alnum:]            Alphanumeric characters.
  *    [:alpha:]            Alphabetic characters.
@@ -152,21 +133,14 @@ import java.util.Vector;
  *    [:upper:]            Upper-case alphabetic characters.
  *    [:xdigit:]           Characters that are hexadecimal digits.
  *
- * <br>
  *
- *  <b><font face=times roman>Non-standard POSIX-style Character 
- *                            Classes</font></b>
- *
- * <br>
+ *  <b><font face=times roman>Non-standard POSIX-style Character Classes</font></b>
  *
  *    [:javastart:]        Start of a Java identifier
  *    [:javapart:]         Part of a Java identifier
  *
- * <br>
  *
  *  <b><font face=times roman>Predefined Classes</font></b>
- *
- * <br>
  *
  *    .         Matches any character other than newline
  *    \w        Matches a "word" character (alphanumeric plus "_")
@@ -176,22 +150,16 @@ import java.util.Vector;
  *    \d        Matches a digit character
  *    \D        Matches a non-digit character
  *
- * <br>
  *
  *  <b><font face=times roman>Boundary Matchers</font></b>
- *
- * <br>
  *
  *    ^         Matches only at the beginning of a line
  *    $         Matches only at the end of a line
  *    \b        Matches only at a word boundary
  *    \B        Matches only at a non-word boundary
  *
- * <br>
  *
  *  <b><font face=times roman>Greedy Closures</font></b>
- *
- * <br>
  *
  *    A*        Matches A 0 or more times (greedy)
  *    A+        Matches A 1 or more times (greedy)
@@ -200,21 +168,15 @@ import java.util.Vector;
  *    A{n,}     Matches A at least n times (greedy)
  *    A{n,m}    Matches A at least n but not more than m times (greedy)
  *
- * <br>
  *
  *  <b><font face=times roman>Reluctant Closures</font></b>
- *
- * <br>
  *
  *    A*?       Matches A 0 or more times (reluctant)
  *    A+?       Matches A 1 or more times (reluctant)
  *    A??       Matches A 0 or 1 times (reluctant)
  *
- * <br>
  *
  *  <b><font face=times roman>Logical Operators</font></b>
- *
- * <br>
  *
  *    AB        Matches A followed by B
  *    A|B       Matches either A or B
@@ -222,11 +184,8 @@ import java.util.Vector;
  *   (?:A)      Used for subexpression clustering (just like grouping but 
  *              no backrefs)
  *
- * <br>
  *
  *  <b><font face=times roman>Backreferences</font></b>
- *
- * <br>
  *
  *    \1    Backreference to 1st parenthesized subexpression
  *    \2    Backreference to 2nd parenthesized subexpression
@@ -237,13 +196,9 @@ import java.util.Vector;
  *    \7    Backreference to 7th parenthesized subexpression
  *    \8    Backreference to 8th parenthesized subexpression
  *    \9    Backreference to 9th parenthesized subexpression
- *
- * <br>
- *
  * </pre>
  *
  * <p>
- *
  * All closure operators (+, *, ?, {m,n}) are greedy by default, meaning
  * that they match as many elements of the string as possible without
  * causing the overall match to fail.  If you want a closure to be
@@ -253,7 +208,6 @@ import java.util.Vector;
  * support reluctancy.
  *
  * <p>
- *
  * <b><font face="times roman">Line terminators</font></b>
  * <br>
  * A line terminator is a one- or two-character sequence that marks
@@ -276,7 +230,6 @@ import java.util.Vector;
  * from the command line to produce compiled output like this:
  *
  * <pre>
- *
  *    // Pre-compiled regular expression "a*b"
  *    char[] re1Instructions =
  *    {
@@ -287,10 +240,8 @@ import java.util.Vector;
  *        0x0000,
  *    };
  *
- *    <br>
  *
  *    REProgram re1 = new REProgram(re1Instructions);
- *
  * </pre>
  *
  * You can then construct a regular expression matcher (RE) object from
@@ -305,10 +256,9 @@ import java.util.Vector;
  * matcher object for each thread (unless you do thread synchronization
  * yourself).
  *
- * </pre>
  * <br><p><br>
  *
- * <font color=red>
+ * <font color="red">
  * <i>ISSUES:</i>
  *
  * <ul>
