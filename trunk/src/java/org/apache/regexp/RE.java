@@ -1488,11 +1488,17 @@ public class RE
         else
         {
             // Prefix-anchored matching is possible
+            boolean caseIndependent = (matchFlags & MATCH_CASEINDEPENDENT) != 0;
             char[] prefix = program.prefix;
             for ( ;! search.isEnd(i + prefix.length - 1); i++)
             {
                 // If the first character of the prefix matches
-                if (search.charAt(i) == prefix[0])
+                boolean match = false;
+                if (caseIndependent)
+                    match = Character.toLowerCase(search.charAt(i)) == Character.toLowerCase(prefix[0]);
+                else
+                    match = search.charAt(i) == prefix[0];
+                if (match)
                 {
                     // Save first character position
                     int firstChar = i++;
@@ -1500,7 +1506,11 @@ public class RE
                     for (k = 1; k < prefix.length; )
                     {
                         // If there's a mismatch of any character in the prefix, give up
-                        if (search.charAt(i++) != prefix[k++])
+                        if (caseIndependent)
+                            match = Character.toLowerCase(search.charAt(i++)) == Character.toLowerCase(prefix[k++]);
+                        else
+                            match = search.charAt(i++) == prefix[k++];
+                        if (!match)
                         {
                             break;
                         }
