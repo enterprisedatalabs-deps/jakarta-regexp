@@ -61,7 +61,6 @@ import java.applet.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
-import javax.swing.*;
 
 /**
  * Interactive demonstration and testing harness for regular expressions classes.
@@ -244,7 +243,7 @@ public class REDemo extends Applet implements TextListener
      */
     static public void main(String[] arg)
     {
-        JFrame f = new JFrame("RE Demo");
+        Frame f = new Frame("RE Demo");
         // f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         f.addWindowListener(new WindowAdapter()
         {
@@ -253,10 +252,8 @@ public class REDemo extends Applet implements TextListener
                 System.exit(0);
             }
         });
-        Container c = f.getContentPane();
-        c.setLayout(new FlowLayout());
         REDemo demo = new REDemo();
-        c.add(demo);
+        f.add(demo);
         demo.init();
         f.pack();
         f.setVisible(true);
