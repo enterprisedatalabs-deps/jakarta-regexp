@@ -79,11 +79,6 @@
         <filter token="version" value="${version}"/>
         <filter token="date" value="${TODAY}"/>
 
-        <available classname="org.apache.velocity.anakia.AnakiaTask"
-            property="AnakiaTask.present">
-            <classpath refid="classpath"/>
-        </available>
-
         <mkdir dir="${build.dir}"/>
         <mkdir dir="${build.dest}"/>
         <mkdir dir="${build.src}"/>
@@ -224,14 +219,21 @@
     <!-- ================================================================== -->
     <!-- Anakia Documentation Builder                                       -->
     <!-- ================================================================== -->
-    <target name="prepare-error" depends="prepare" unless="AnakiaTask.present">
+    <target name="anakia" depends="prepare">
+        <available classname="org.apache.velocity.anakia.AnakiaTask"
+            property="AnakiaTask.present">
+            <classpath refid="classpath"/>
+        </available>
+    </target>
+
+    <target name="anakia-error" depends="anakia" unless="AnakiaTask.present">
         <echo>
             AnakiaTask is not present! Please check to make sure that
             velocity.jar is in your classpath.
         </echo>
     </target>
 
-    <target name="docs" depends="jar, prepare-error" if="AnakiaTask.present">
+    <target name="docs" depends="jar, anakia-error" if="AnakiaTask.present">
         <taskdef name="anakia" classname="org.apache.velocity.anakia.AnakiaTask">
           <classpath refid="classpath"/>
         </taskdef>
