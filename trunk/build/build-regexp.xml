@@ -9,6 +9,7 @@
     <!-- Initializes some variables                                          -->
     <!-- =================================================================== -->
     <target name="init">    
+        <property name="ant.home" value="."/>
         <property name="Name" value="Jakarta-Regexp"/>
         <property name="year" value="2000"/>
         <property name="version" value="1.0"/>
@@ -37,6 +38,7 @@
         <mkdir dir="${build.dir}"/>
         <mkdir dir="${build.dest}"/>
         <mkdir dir="${build.src}"/>
+        <chmod src="bin/antRun" perm="744"/>
 
         <copydir src="${src.java.dir}" dest="${build.src}" 
             includes="**/*.java **/*.properties"
@@ -91,7 +93,8 @@
         <copydir src="../docs" dest="${final.dir}/docs"
             excludes="**/dist/**"/>
         <copydir src="../build" dest="${final.dir}/build"/>
-        
+        <copyfile src="../LICENSE" dest="${final.dir}/LICENSE"/>
+
         <copyfile src="${build.dir}/${final.name}.jar" dest="${final.dir}/${final.name}.jar"/>
     </target>
   
