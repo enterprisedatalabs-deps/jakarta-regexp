@@ -54,7 +54,7 @@
     <property name="optimize" value="on"/>
     <property name="deprecation" value="off"/>
     <property name="RETest.txt" value="docs/RETest.txt"/>
-    <property name="jakarta-site2.dir" value="../jakarta-site2"/>
+    <property name="jakarta-site2.dir" value="../site/"/>
 
     <!-- Anakia -->
     <property name="docs.src" value="xdocs"/>
