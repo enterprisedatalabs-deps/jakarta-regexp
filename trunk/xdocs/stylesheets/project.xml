@@ -36,6 +36,7 @@
 
     <menu name="Download">
       <item name="Binaries"              href="/site/binindex.cgi"/>
+      <item name="Source"                href="/site/srcindex.cgi"/>
     </menu>
 
     <menu name="Get Involved">
