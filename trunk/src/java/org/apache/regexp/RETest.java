@@ -325,12 +325,12 @@ public class RETest
         s = r.grep(s);
         for (int i = 0; i < s.length; i++)
         {
-            System.out.println ("s[" + i + "] = " + s[i]);
+            say("s[" + i + "] = " + s[i]);
         }
 
         r = new RE("a*b");
         String s1 = r.subst("aaaabfooaaabgarplyaaabwackyb", "-");
-        System.out.println ("s = " + s1);
+        say("s = " + s1);
 
         // Some unit tests
         runAutomatedTests();
@@ -362,7 +362,7 @@ public class RETest
                     }
                     if (!number.equals(""))
                     {
-                        System.out.println ("Script error.  Line = " + number);
+                        say("Script error.  Line = " + number);
                         System.exit(0);
                     }
                 }
@@ -528,10 +528,13 @@ public class RETest
         }
 
         // Show match time
-        System.out.println( NEW_LINE + NEW_LINE + "Match time = " + (System.currentTimeMillis() - ms) + " ms.");
+        say(NEW_LINE + NEW_LINE + "Match time = " + (System.currentTimeMillis() - ms) + " ms.");
 
         // Print final results
-        System.out.println( NEW_LINE + "Tests complete.  " + n + " tests, " + failures + " failure(s).");
+        if (failures > 0) {
+            say("*************** THERE ARE FAILURES! *******************");
+        }
+        say("Tests complete.  " + n + " tests, " + failures + " failure(s).");
     }
 
     /**
@@ -547,7 +550,8 @@ public class RETest
         new ObjectOutputStream(out).writeObject(r);
         ByteArrayInputStream in = new ByteArrayInputStream(out.toByteArray());
         r = (RE)new ObjectInputStream(in).readObject();
-        if (!r.match("aaab")) {
+        if (!r.match("aaab"))
+        {
             fail("Did not match 'aaab' with deserialized RE.");
         }
         say("aaaab = true");
@@ -559,10 +563,12 @@ public class RETest
         new ObjectOutputStream(out).writeObject(r);
         in = new ByteArrayInputStream(out.toByteArray());
         r = (RE)new ObjectInputStream(in).readObject();
-        if (r.getParenCount() != 0) {
+        if (r.getParenCount() != 0)
+        {
             fail("Has parens after deserialization.");
         }
-        if (!r.match("aaab")) {
+        if (!r.match("aaab"))
+        {
             fail("Did not match 'aaab' with deserialized RE.");
         }
         say("aaaab = true");
@@ -573,22 +579,34 @@ public class RETest
         say("MATCH_CASEINDEPENDENT abc(\\w*)");
         r.setMatchFlags(RE.MATCH_CASEINDEPENDENT);
         say("abc(d*)");
-        if (!r.match("abcddd")) {
+        if (!r.match("abcddd"))
+        {
             fail("Did not match 'abcddd'.");
         }
         say("abcddd = true");
         showParens(r);
 
-        if (!r.match("aBcDDdd")) {
+        if (!r.match("aBcDDdd"))
+        {
             fail("Did not match 'aBcDDdd'.");
         }
         say("aBcDDdd = true");
         showParens(r);
 
-        if (!r.match("ABCDDDDD")) {
+        if (!r.match("ABCDDDDD"))
+        {
             fail("Did not match 'ABCDDDDD'.");
         }
         say("ABCDDDDD = true");
         showParens(r);
+
+        // Test subst() with backreferences
+        r = new RE("http://[\\.\\w\\-\\?/~_@&=%]+");
+        String s = r.subst("visit us: http://www.apache.org!",
+                           "1234<a href=\"$0\">$0</a>", RE.REPLACE_BACKREFERENCES);
+        if (!s.equals("visit us: 1234<a href=\"http://www.apache.org\">http://www.apache.org</a>!"))
+        {
+            fail("Wrong subst() result: " + s);
+        }
     }
 }

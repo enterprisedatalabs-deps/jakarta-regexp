@@ -1733,6 +1733,7 @@ public class RE implements Serializable
                 int lCurrentPosition = 0;
                 int lLastPosition = 0;
                 int lLength = substitution.length();
+                boolean bAddedPrefix = false;
 
                 while ((lCurrentPosition = substitution.indexOf("$", lCurrentPosition)) >= 0)
                 {
@@ -1742,8 +1743,18 @@ public class RE implements Serializable
                         char c = substitution.charAt(lCurrentPosition + 1);
                         if (c >= '0' && c <= '9')
                         {
-                            // Append everything between the last and the current $ sign
-                            ret.append(substitution.substring(lLastPosition+2, lCurrentPosition));
+                            if (bAddedPrefix == false)
+                            {
+                                // Append everything between the beginning of the
+                                // substitution string and the current $ sign
+                                ret.append(substitution.substring(0, lCurrentPosition));
+                                bAddedPrefix = true;
+                            }
+                            else
+                            {
+                                // Append everything between the last and the current $ sign
+                                ret.append(substitution.substring(lLastPosition + 2, lCurrentPosition));
+                            }
 
                             // Append the parenthesized expression
                             // Note: if a parenthesized expression of the requested
