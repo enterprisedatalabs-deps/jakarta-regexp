@@ -5,7 +5,7 @@ package org.apache.regexp;
  * 
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights 
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -57,8 +57,7 @@ package org.apache.regexp;
  *
  */ 
 
-import org.apache.regexp.RE;
-import java.util.Hashtable;
+import java.io.Serializable;
 
 /**
  * A class that holds compiled regular expressions.  This is exposed mainly
@@ -72,7 +71,7 @@ import java.util.Hashtable;
  * @author <a href="mailto:jonl@muppetlabs.com">Jonathan Locke</a>
  * @version $Id$
  */
-public class REProgram
+public class REProgram implements Serializable
 {
     static final int OPT_HASBACKREFS = 1;
 

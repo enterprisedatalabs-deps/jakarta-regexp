@@ -2,10 +2,10 @@ package org.apache.regexp;
 
 /*
  * ====================================================================
- * 
+ *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -13,7 +13,7 @@ package org.apache.regexp;
  * are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -22,14 +22,14 @@ package org.apache.regexp;
  *
  * 3. The end-user documentation included with the redistribution, if
  *    any, must include the following acknowlegement:
- *       "This product includes software developed by the 
+ *       "This product includes software developed by the
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
  * 4. The names "The Jakarta Project", "Jakarta-Regexp", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written 
+ *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
  *
  * 5. Products derived from this software may not be called "Apache"
@@ -62,6 +62,10 @@ import java.io.FileReader;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.io.File;
+import java.io.ByteArrayOutputStream;
+import java.io.ObjectOutputStream;
+import java.io.ByteArrayInputStream;
+import java.io.ObjectInputStream;
 
 /**
  * Data driven (and optionally interactive) testing harness to exercise regular
@@ -83,13 +87,13 @@ public class RETest
     // Construct a matcher and a debug compiler
     RE r = new RE();
     REDebugCompiler compiler = new REDebugCompiler();
-    
+
     /**
      * Main program entrypoint.  If an argument is given, it will be compiled
      * and interactive matching will ensue.  If no argument is given, the
      * file RETest.txt will be used as automated testing input.
-     * @param arg Command line arguments (optional regular expression)
-    */
+     * @param args Command line arguments (optional regular expression)
+     */
     public static void main(String[] args)
     {
         try
@@ -104,9 +108,9 @@ public class RETest
 
     /**
      * Testing entrypoint.
-     * @param arg Command line arguments
+     * @param args Command line arguments
      * @exception Exception thrown in case of error
-    */
+     */
     public static boolean test( String[] args ) throws Exception
     {
         RETest test = new RETest();
@@ -132,7 +136,7 @@ public class RETest
 
     /**
      * Constructor
-    */
+     */
     public RETest()
     {
     }
@@ -140,7 +144,7 @@ public class RETest
     /**
      * Compile and test matching against a single expression
      * @param expr Expression to compile and test
-    */
+     */
     void runInteractiveTests(String expr)
     {
         try
@@ -198,7 +202,7 @@ public class RETest
     /**
      * Exit with a fatal error.
      * @param s Last famous words before exiting
-    */
+     */
     void die(String s)
     {
         say("FATAL ERROR: " + s);
@@ -230,7 +234,7 @@ public class RETest
     /**
      * Show a success
      * @param s Success story
-    */
+     */
     void success(String s)
     {
         if (showSuccesses)
@@ -243,7 +247,7 @@ public class RETest
     /**
      * Say something to standard out
      * @param s What to say
-    */
+     */
     void say(String s)
     {
         System.out.println (s);
@@ -251,7 +255,7 @@ public class RETest
 
     /**
      * Show an expression
-    */
+     */
     void show()
     {
         say("" + NEW_LINE + "-----------------------" + NEW_LINE + "");
@@ -261,7 +265,7 @@ public class RETest
     /**
      * Dump parenthesized subexpressions found by a regular expression matcher object
      * @param r Matcher object with results to show
-    */
+     */
     void showParens(RE r)
     {
         // Loop through each paren
@@ -297,8 +301,8 @@ public class RETest
 
     /**
      * Run automated tests in RETest.txt file (from Perl 4.0 test battery)
-    * @exception Exception thrown in case of error
-    */
+     * @exception Exception thrown in case of error
+     */
     void runAutomatedTests(String testDocument) throws Exception
     {
         long ms = System.currentTimeMillis();
@@ -327,6 +331,9 @@ public class RETest
         r = new RE("a*b");
         String s1 = r.subst("aaaabfooaaabgarplyaaabwackyb", "-");
         System.out.println ("s = " + s1);
+
+        // Some unit tests
+        runAutomatedTests();
 
         // Test from script file
         File testInput = new File(testDocument);
@@ -458,6 +465,10 @@ public class RETest
                                 say("   Paren " + p + " : " + r.getParen(p));
 
                                 // Compare expected result with actual
+                                if (register.length() == 0 && r.getParen(p) == null)
+                                {
+                                    // Consider "" in test file equal to null
+                                } else
                                 if (!register.equals(r.getParen(p)))
                                 {
                                     // Register isn't what it was supposed to be
@@ -521,5 +532,63 @@ public class RETest
 
         // Print final results
         System.out.println( NEW_LINE + "Tests complete.  " + n + " tests, " + failures + " failure(s).");
+    }
+
+    /**
+     * Run automated unit test
+     * @exception Exception thrown in case of error
+     */
+    void runAutomatedTests() throws Exception
+    {
+        // Serialization test 1: Compile regexp and serialize/deserialize it
+        RE r = new RE("(a*)b");
+        say("Serialized/deserialized (a*)b");
+        ByteArrayOutputStream out = new ByteArrayOutputStream(128);
+        new ObjectOutputStream(out).writeObject(r);
+        ByteArrayInputStream in = new ByteArrayInputStream(out.toByteArray());
+        r = (RE)new ObjectInputStream(in).readObject();
+        if (!r.match("aaab")) {
+            fail("Did not match 'aaab' with deserialized RE.");
+        }
+        say("aaaab = true");
+        showParens(r);
+
+        // Serialization test 2: serialize/deserialize used regexp
+        out.reset();
+        say("Deserialized (a*)b");
+        new ObjectOutputStream(out).writeObject(r);
+        in = new ByteArrayInputStream(out.toByteArray());
+        r = (RE)new ObjectInputStream(in).readObject();
+        if (r.getParenCount() != 0) {
+            fail("Has parens after deserialization.");
+        }
+        if (!r.match("aaab")) {
+            fail("Did not match 'aaab' with deserialized RE.");
+        }
+        say("aaaab = true");
+        showParens(r);
+
+        // Test MATCH_CASEINDEPENDENT
+        r = new RE("abc(\\w*)");
+        say("MATCH_CASEINDEPENDENT abc(\\w*)");
+        r.setMatchFlags(RE.MATCH_CASEINDEPENDENT);
+        say("abc(d*)");
+        if (!r.match("abcddd")) {
+            fail("Did not match 'abcddd'.");
+        }
+        say("abcddd = true");
+        showParens(r);
+
+        if (!r.match("aBcDDdd")) {
+            fail("Did not match 'aBcDDdd'.");
+        }
+        say("aBcDDdd = true");
+        showParens(r);
+
+        if (!r.match("ABCDDDDD")) {
+            fail("Did not match 'ABCDDDDD'.");
+        }
+        say("ABCDDDDD = true");
+        showParens(r);
     }
 }

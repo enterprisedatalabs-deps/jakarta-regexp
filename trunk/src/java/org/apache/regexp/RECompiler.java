@@ -2,10 +2,10 @@ package org.apache.regexp;
 
 /*
  * ====================================================================
- * 
+ *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -13,7 +13,7 @@ package org.apache.regexp;
  * are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -21,15 +21,15 @@ package org.apache.regexp;
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *       "This product includes software developed by the 
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
  * 4. The names "The Jakarta Project", "Jakarta-Regexp", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written 
+ *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
  *
  * 5. Products derived from this software may not be called "Apache"
@@ -55,7 +55,7 @@ package org.apache.regexp;
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- */ 
+ */
 
 import org.apache.regexp.RE;
 import java.util.Hashtable;
@@ -100,7 +100,6 @@ public class RECompiler
     // {m,n} stacks
     static final int maxBrackets = 10;                  // Maximum number of bracket pairs
     static final int bracketUnbounded = -1;             // Unbounded value
-    static final int bracketFinished = -2;              // Unbounded value
     int brackets = 0;                                   // Number of bracket sets
     int[] bracketStart = null;                          // Starting point
     int[] bracketEnd = null;                            // Ending point
@@ -373,17 +372,13 @@ public class RECompiler
         try
         {
             bracketOpt[brackets] = Integer.parseInt(number.toString()) - bracketMin[brackets];
-            if (bracketMin[brackets] < 1)
-            {
-                bracketOpt[brackets]--;
-            }
         }
         catch (NumberFormatException e)
         {
             syntaxError("Expected valid number");
         }
 
-        // Optional repetitions must be > 0
+        // Optional repetitions must be >= 0
         if (bracketOpt[brackets] < 0)
         {
             syntaxError("Bad range");
@@ -461,7 +456,7 @@ public class RECompiler
                             c = Character.toLowerCase(c);
                             if (c >= 'a' && c <= 'f')
                             {
-                                // Compute new value 
+                                // Compute new value
                                 val = (val << 4) + (c - 'a') + 10;
                             }
                             else
@@ -555,7 +550,7 @@ public class RECompiler
             {
                 idx++;
             }
-            
+
             // Should be a ":]" to terminate the POSIX character class
             if ((idx + 1) < len && pattern.charAt(idx) == ':' && pattern.charAt(idx + 1) == ']')
             {
@@ -714,7 +709,7 @@ public class RECompiler
             else
             {
                 // If simple character and not start of range, include it
-                if ((idx + 1) >= len || pattern.charAt(idx + 1) != '-')
+                if (idx >= len || pattern.charAt(idx) != '-')
                 {
                     range.include(simpleChar, include);
                 }
@@ -1025,7 +1020,7 @@ public class RECompiler
                             break;
                         }
                     }
-                    
+
                     // If its not in the list we parse the {m,n}
                     if (!found)
                     {
@@ -1038,17 +1033,22 @@ public class RECompiler
                         bracketEnd[brackets] = idx;
                         i = brackets++;
                     }
-                    
-                    // If there's a min, rewind stream and reparse
-                    if (--bracketMin[i] > 0)
+
+                    // Process min first
+                    if (bracketMin[i]-- > 0)
                     {
-                        // Rewind stream and run it through again
-                        idx = idxBeforeTerminal;
+                        if (bracketMin[i] > 0 || bracketOpt[i] != 0) {
+                            // Rewind stream and run it through again - more matchers coming
+                            idx = idxBeforeTerminal;
+                        } else {
+                            // Bug #1030: No optinal matches - no need to rewind
+                            idx = bracketEnd[i];
+                        }
                         break;
                     }
-                    
+
                     // Do the right thing for maximum ({m,})
-                    if (bracketOpt[i] == bracketFinished)
+                    if (bracketOpt[i] == bracketUnbounded)
                     {
                         // Drop through now and closure expression.
                         // We are done with the {m,} expr, so skip rest
@@ -1057,37 +1057,41 @@ public class RECompiler
                         idx = bracketEnd[i];
                     }
                     else
-                        if (bracketOpt[i] == bracketUnbounded)
+                        if (bracketOpt[i]-- > 0)
                         {
-                            idx = idxBeforeTerminal;
-                            bracketOpt[i] = bracketFinished;
-                            break;
+                            if (bracketOpt[i] > 0)
+                            {
+                                // More optional matchers - 'play it again sam!'
+                                idx = idxBeforeTerminal;
+                            } else {
+                                // Bug #1030: We are done - this one is last and optional
+                                idx = bracketEnd[i];
+                            }
+                            // Drop through to optionally close
+                            closureType = '?';
                         }
                         else
-                            if (bracketOpt[i]-- > 0)
-                            {
-                                // Drop through to optionally close and then 'play it again sam!'
-                                idx = idxBeforeTerminal;
-                                closureType = '?';
-                            }
-                            else
-                            {
-                                // We are done. skip the rest of {m,n} expr
-                                idx = bracketEnd[i];
-                                break;
-                            }
+                        {
+                            // Rollback terminal - neither min nor opt matchers present
+                            lenInstruction = ret;
+                            node(RE.OP_NOTHING, 0);
+
+                            // We are done. skip the rest of {m,n} expr
+                            idx = bracketEnd[i];
+                            break;
+                        }
                 }
-                
+
                 // Fall through!
-                
+
                 case '?':
                 case '*':
-                    
+
                     if (!greedy)
                     {
                         break;
                     }
-                    
+
                     if (closureType == '?')
                     {
                         // X? is compiled as (X|)
@@ -1097,7 +1101,7 @@ public class RECompiler
                         setNextOfEnd(ret, nothing);                       // point (second) branch to OP_NOTHING
                         setNextOfEnd(ret + RE.nodeSize, nothing);         // point the end of X to OP_NOTHING node
                     }
-                    
+
                     if (closureType == '*')
                     {
                         // X* is compiled as (X{gotoX}|)
@@ -1109,7 +1113,7 @@ public class RECompiler
                         setNextOfEnd(ret, node(RE.OP_NOTHING, 0));                // OP_NOTHING
                     }
                     break;
-                    
+
                 case '+':
                 {
                     // X+ is compiled as X({gotoX}|)
@@ -1134,8 +1138,8 @@ public class RECompiler
                 case '?':
                     nodeInsert(RE.OP_RELUCTANTMAYBE, 0, ret);
                     break;
-                    
-                case '*':       
+
+                case '*':
                     nodeInsert(RE.OP_RELUCTANTSTAR, 0, ret);
                     break;
 
@@ -1145,7 +1149,7 @@ public class RECompiler
             }
 
             // Point to the expr after the closure
-            setNextOfEnd(ret, lenInstruction);          
+            setNextOfEnd(ret, lenInstruction);
         }
         return ret;
     }
@@ -1347,7 +1351,7 @@ public class RECompiler
         int[] minRange = new int[size];     // Range minima
         int[] maxRange = new int[size];     // Range maxima
         int num = 0;                        // Number of range array elements in use
-        
+
         /**
          * Deletes the range at a given index from the range lists
          * @param index Index of range to delete from minRange and maxRange arrays.
@@ -1359,7 +1363,7 @@ public class RECompiler
             {
                 return;
             }
-            
+
             // Move elements down
             while (index++ < num)
             {
@@ -1369,11 +1373,11 @@ public class RECompiler
                     maxRange[index-1] = maxRange[index];
                 }
             }
-            
+
             // One less element now
             num--;
         }
-        
+
         /**
          * Merges a range into the range list, coalescing ranges if possible.
          * @param min Minimum end of range
@@ -1389,7 +1393,7 @@ public class RECompiler
                 {
                     return;
                 }
-                
+
                 // Min-max subsumes minRange[i]-maxRange[i]
                 else if (min <= minRange[i] && max >= maxRange[i])
                 {
@@ -1397,7 +1401,7 @@ public class RECompiler
                     merge(min, max);
                     return;
                 }
-                
+
                 // Min is in the range, but max is outside
                 else if (min >= minRange[i] && min <= maxRange[i])
                 {
@@ -1406,7 +1410,7 @@ public class RECompiler
                     merge(min, max);
                     return;
                 }
-                
+
                 // Max is in the range, but min is outside
                 else if (max >= minRange[i] && max <= maxRange[i])
                 {
@@ -1416,7 +1420,7 @@ public class RECompiler
                     return;
                 }
             }
-            
+
             // Must not overlap any other ranges
             if (num >= size)
             {
@@ -1432,7 +1436,7 @@ public class RECompiler
             maxRange[num] = max;
             num++;
         }
-        
+
         /**
          * Removes a range by deleting or shrinking all other ranges
          * @param min Minimum end of range
@@ -1450,7 +1454,7 @@ public class RECompiler
                     i--;
                     return;
                 }
-                
+
                 // min-max is subsumed by minRange[i]-maxRange[i]
                 else if (min >= minRange[i] && max <= maxRange[i])
                 {
@@ -1467,14 +1471,14 @@ public class RECompiler
                     }
                     return;
                 }
-                
+
                 // minRange is in the range, but maxRange is outside
                 else if (minRange[i] >= min && minRange[i] <= max)
                 {
                     minRange[i] = max + 1;
                     return;
                 }
-                
+
                 // maxRange is in the range, but minRange is outside
                 else if (maxRange[i] >= min && maxRange[i] <= max)
                 {
@@ -1483,7 +1487,7 @@ public class RECompiler
                 }
             }
         }
-        
+
         /**
          * Includes (or excludes) the range from min to max, inclusive.
          * @param min Minimum end of range
@@ -1501,7 +1505,7 @@ public class RECompiler
                 remove(min, max);
             }
         }
-        
+
         /**
          * Includes a range with the same min and max
          * @param minmax Minimum and maximum end of range (inclusive)

@@ -5,7 +5,7 @@ package org.apache.regexp;
  * 
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights 
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -57,6 +57,7 @@ package org.apache.regexp;
  *
  */ 
  
+import java.io.Serializable;
 import java.util.Vector;
 
 /**
@@ -365,7 +366,7 @@ import java.util.Vector;
  * @author <a href="mailto:jonl@muppetlabs.com">Jonathan Locke</a>
  * @version $Id$
  */
-public class RE
+public class RE implements Serializable
 {
     /**
      * Specifies normal, case-sensitive matching behaviour.
@@ -465,25 +466,24 @@ public class RE
 
     // State of current program
     REProgram program;                            // Compiled regular expression 'program'
-    CharacterIterator search;                                // The string being matched against
-    int idx;                                      // Current index in string being searched
+    transient CharacterIterator search;           // The string being matched against
     int matchFlags;                               // Match behaviour flags
     int maxParen = MAX_PAREN;
 
     // Parenthesized subexpressions
-    int parenCount;                               // Number of subexpressions matched (num open parens + 1)
-    int start0;                                   // Cache of start[0]
-    int end0;                                     // Cache of start[0]
-    int start1;                                   // Cache of start[1]
-    int end1;                                     // Cache of start[1]
-    int start2;                                   // Cache of start[2]
-    int end2;                                     // Cache of start[2]
-    int[] startn;                                 // Lazy-alloced array of sub-expression starts
-    int[] endn;                                   // Lazy-alloced array of sub-expression ends
+    transient int parenCount;                     // Number of subexpressions matched (num open parens + 1)
+    transient int start0;                         // Cache of start[0]
+    transient int end0;                           // Cache of start[0]
+    transient int start1;                         // Cache of start[1]
+    transient int end1;                           // Cache of start[1]
+    transient int start2;                         // Cache of start[2]
+    transient int end2;                           // Cache of start[2]
+    transient int[] startn;                       // Lazy-alloced array of sub-expression starts
+    transient int[] endn;                         // Lazy-alloced array of sub-expression ends
 
     // Backreferences
-    int[] startBackref;                           // Lazy-alloced array of backref starts
-    int[] endBackref;                             // Lazy-alloced array of backref ends
+    transient int[] startBackref;                 // Lazy-alloced array of backref starts
+    transient int[] endBackref;                   // Lazy-alloced array of backref ends
 
     /**
      * Constructs a regular expression matcher from a String by compiling it
@@ -1098,12 +1098,14 @@ public class RE
                                 return -1;
                             }
 
+                            char c = search.charAt(idx);
+
                             // Switch on escape
                             switch (opdata)
                             {
                                 case E_ALNUM:
                                 case E_NALNUM:
-                                    if (!(Character.isLetterOrDigit(search.charAt(idx)) == (opdata == E_ALNUM)))
+                                    if (!((Character.isLetterOrDigit(c) || c == '_') == (opdata == E_ALNUM)))
                                     {
                                         return -1;
                                     }
@@ -1111,7 +1113,7 @@ public class RE
 
                                 case E_DIGIT:
                                 case E_NDIGIT:
-                                    if (!(Character.isDigit(search.charAt(idx)) == (opdata == E_DIGIT)))
+                                    if (!(Character.isDigit(c) == (opdata == E_DIGIT)))
                                     {
                                         return -1;
                                     }
@@ -1119,7 +1121,7 @@ public class RE
 
                                 case E_SPACE:
                                 case E_NSPACE:
-                                    if (!(Character.isWhitespace(search.charAt(idx)) == (opdata == E_SPACE)))
+                                    if (!(Character.isWhitespace(c) == (opdata == E_SPACE)))
                                     {
                                         return -1;
                                     }
