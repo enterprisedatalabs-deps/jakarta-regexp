@@ -41,7 +41,7 @@
 
     <menu name="Get Involved">
       <item name="Overview"              href="/site/getinvolved.html"/>
-      <item name="CVS Repositories"      href="/site/cvsindex.html"/>
+      <item name="Source Repositories"      href="/site/cvsindex.html"/>
       <item name="Mailing Lists"         href="/site/mail.html"/>
     </menu>
 
