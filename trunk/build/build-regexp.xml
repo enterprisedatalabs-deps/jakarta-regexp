@@ -5,6 +5,10 @@
 <!-- ======================================================================= -->
 <project name="Jakarta-Regexp" default="jar" basedir=".">
 
+    <property file="build.properties"/>
+    <property file="../build.properties"/>
+    <property file="${user.home}/build.properties"/>
+
     <!-- =================================================================== -->
     <!-- Initializes some variables                                          -->
     <!-- =================================================================== -->
@@ -158,6 +162,18 @@
     <!-- Packages the distribution with ZIP and TAG-GZIP                     -->
     <!-- =================================================================== -->
     <target name="package-all" depends="package-zip, package-tgz">
+    </target>
+
+    <!-- ================================================================== -->
+    <!-- I N S T A L L  J A R                                               -->
+    <!-- ================================================================== -->
+    <target name="install-jar" depends="jar" 
+            description="--> Installs .jar file in ${lib.repo}">
+      <copy todir="${lib.repo}" filtering="no">
+        <fileset dir="${build.dir}">
+          <include name="${final.name}.jar"/>
+        </fileset>
+      </copy>
     </target>
 
     <!-- ================================================================== -->
