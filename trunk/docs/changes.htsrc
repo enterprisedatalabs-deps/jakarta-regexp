@@ -8,9 +8,10 @@ Jakarta Regexp Changes
 
 This document reflects the changes between releases for the Jakarta Regexp
 package.
-
-Version 1.1
 <p>
+
+<h3>Version 1.1</h3>
+
 Contributions by Ales Novak:
 <ul>
 <li>RECompiler.compile() - copy on return</li>
@@ -31,12 +32,10 @@ Contributions by Jon S. Stevens:
 
 <ul>
 <li>Fix in the build system for building on NT</li>
-<li>Documentation fixes/additions</li>
+<li>Documentation fixes / additions</li>
 </ul>
 
-Version 1.0<br>
-(initial release)
-<p>
+<h3>Version 1.0</h3>
 <ul>
 <li>Repackaging from original contribution. No major code changes.</li>
 </ul>
