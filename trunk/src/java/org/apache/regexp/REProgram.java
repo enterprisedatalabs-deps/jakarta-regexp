@@ -80,6 +80,7 @@ public class REProgram
     int lenInstruction;         // The amount of the instruction buffer in use
     char[] prefix;              // Prefix string optimization
     int flags;                  // Optimization flags (REProgram.OPT_*)
+    int maxParens = -1;
 
     /**
      * Constructs a program object from a character array
@@ -88,6 +89,17 @@ public class REProgram
     public REProgram(char[] instruction)
     {
         this(instruction, instruction.length);
+    }
+
+    /**
+     * Constructs a program object from a character array
+     * @param parens Count of parens in the program
+     * @param instruction Character array with RE opcode instructions in it
+     */
+    public REProgram(int parens, char[] instruction)
+    {
+        this(instruction, instruction.length);
+        this.maxParens = parens;
     }
 
     /**

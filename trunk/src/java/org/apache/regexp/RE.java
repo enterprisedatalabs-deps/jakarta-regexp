@@ -452,7 +452,7 @@ public class RE
 
     // Limits
     static final int maxNode  = 65536;            // Maximum number of nodes in a program
-    static final int maxParen = 16;               // Number of paren pairs (only 9 can be backrefs)
+    static final int MAX_PAREN = 16;              // Number of paren pairs (only 9 can be backrefs)
 
     // Node layout constants
     static final int offsetOpcode = 0;            // Opcode offset (first character)
@@ -468,6 +468,7 @@ public class RE
     CharacterIterator search;                                // The string being matched against
     int idx;                                      // Current index in string being searched
     int matchFlags;                               // Match behaviour flags
+    int maxParen = MAX_PAREN;
 
     // Parenthesized subexpressions
     int parenCount;                               // Number of subexpressions matched (num open parens + 1)
@@ -647,6 +648,11 @@ public class RE
     public void setProgram(REProgram program)
     {
         this.program = program;
+        if (program != null && program.maxParens != -1) {
+            this.maxParen = program.maxParens;
+        } else {
+            this.maxParen = MAX_PAREN;
+        }
     }
 
     /**
