@@ -399,19 +399,6 @@ public class RETest
             showParens(r);
         }
 
-        // Test subst() with backreferences
-        r = new RE("http://[\\.\\w\\-\\?/~_@&=%]+");
-        String s = r.subst("visit us: http://www.apache.org!",
-                           "1234<a href=\"$0\">$0</a>", RE.REPLACE_BACKREFERENCES);
-        assertEquals("Wrong subst() result", "visit us: 1234<a href=\"http://www.apache.org\">http://www.apache.org</a>!", s);
-
-        // Test subst() with backreferences without leading characters
-        // before first backreference
-        r = new RE("(.*?)=(.*)");
-        s = r.subst("variable=value",
-                    "$1_test_$212", RE.REPLACE_BACKREFERENCES);
-        assertEquals("Wrong subst() result", "variable_test_value12", s);
-
         // Test MATCH_MULTILINE. Test for eol/bol symbols.
         r = new RE("^abc$", RE.MATCH_MULTILINE);
         if (!r.match("\nabc")) {
@@ -528,9 +515,27 @@ public class RETest
     {
         RE r = new RE("a*b");
         String expected = "-foo-garply-wacky-";
-        String s1 = r.subst("aaaabfooaaabgarplyaaabwackyb", "-");
-        say("s = " + s1);
-        assertEquals("Wrong result of substitution", expected, s1);
+        String actual = r.subst("aaaabfooaaabgarplyaaabwackyb", "-");
+        assertEquals("Wrong result of substitution in \"a*b\"", expected, actual);
+
+        // Test subst() with backreferences
+        r = new RE("http://[\\.\\w\\-\\?/~_@&=%]+");
+        actual = r.subst("visit us: http://www.apache.org!",
+                         "1234<a href=\"$0\">$0</a>", RE.REPLACE_BACKREFERENCES);
+        assertEquals("Wrong subst() result", "visit us: 1234<a href=\"http://www.apache.org\">http://www.apache.org</a>!", actual);
+
+        // Test subst() with backreferences without leading characters
+        // before first backreference
+        r = new RE("(.*?)=(.*)");
+        actual = r.subst("variable=value",
+                         "$1_test_$212", RE.REPLACE_BACKREFERENCES);
+        assertEquals("Wrong subst() result", "variable_test_value12", actual);
+
+        // Test subst() with NO backreferences
+        r = new RE("^a$");
+        actual = r.subst("a",
+                         "b", RE.REPLACE_BACKREFERENCES);
+        assertEquals("Wrong subst() result", "b", actual);
     }
 
     public void assertEquals(String message, String expected, String actual)

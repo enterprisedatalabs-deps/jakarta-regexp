@@ -1742,7 +1742,7 @@ public class RE implements Serializable
             {
                 // Process backreferences
                 int lCurrentPosition = 0;
-                int lLastPosition = 0;
+                int lLastPosition = -2;
                 int lLength = substitution.length();
                 boolean bAddedPrefix = false;
 
