@@ -40,6 +40,7 @@ The Javadoc is <a href="http://jakarta.apache.org/regexp/apidocs/">available onl
 It is also included in the distribution download.
 </p>
 
+<!-- FAQ is gone...
 <p>
 An online <a
 href="http://jakarta.apache.org/jyve-faq/Turbine/screen/DisplayTopics/action/SetAll/project_id/2/faq_id/27">FAQ</a>
@@ -47,6 +48,7 @@ is available for commonly asked questions like, &quot;What is a regular
 expression?&quot;, &quot;Why did you do this? There are already other Java
 regexp packages available!&quot;, etc. 
 </p>
+-->
 
 <p>
 If you would like to get involved with this project in one way or another 

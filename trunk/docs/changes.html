@@ -105,18 +105,24 @@ package.
     <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=306">306</a>:
     Why is the RE class not Serializable? (VG)</li>
 <li>Applied patches for Bug 
-    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=3879">3879</a>. (JSS)</li>
+    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=3879">3879</a>:
+    Expressions using {0,n} match 0 to n+1 times instead of 0 to n times. (JSS)</li>
 <li>Applied patches for Bug 
-    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=7288">7288</a>. (JSS)</li>
+    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=7288">7288</a>:
+    Bug in negative character ranges. (JSS)</li>
 <li>Applied patches for Bug 
-    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=986">986</a>. (JSS)</li>
+    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=986">986</a>:
+    Leading "\b" word boundary is ignored. (JSS)</li>
 <li>Applied patches for Bug 
-    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=3877">3877</a>. (JSS)</li>
+    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=3877">3877</a>:
+    {n} and {n,m} not thread safe. (JSS)</li>
 <li>Applied patches for Bug 
-    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=8467">8467</a>. (JSS)</li>
+    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=8467">8467</a>:
+    Number of paren pairs limited to 16 (JSS)</li>
 <li>Fixed RE.grep() documentation to reflect a String[] is returned
     instead of an Object[].</li>
-<li>New Feature: <a href="http://www.mail-archive.com/regexp-dev%40jakarta.apache.org/msg00002.html">Clustering</a></li>
+<li><a href="http://www.mail-archive.com/regexp-dev%40jakarta.apache.org/msg00002.html">
+    New Feature</a>: Clustering (i.e. non backref'd grouping)</li>
 <li>Rebuilt website with latest Jakarta-Site dependency</li>
 </ul>
                                                 <h3>Version 1.2</h3>
@@ -124,9 +130,12 @@ package.
 <li>Updated to Ant 1.2 (JSS)</li>
 <li>Documentation now built with <a href="http://jakarta.apache.org/site/jakarta-site2.html">Anakia</a> (JSS)</li>
 <li><a href="http://jakarta.apache.org/cvsweb/index.cgi/jakarta-regexp/src/java/org/apache/regexp/RE.java?rev=1.3&amp;content-type=text/vnd.viewcvs-markup">Fixed bug</a></li>
-<li><a href="http://jakarta.apache.org/cvsweb/index.cgi/jakarta-regexp/src/java/org/apache/regexp/RE.java?rev=1.4&amp;content-type=text/vnd.viewcvs-markup">Fixed bug</a></li>
-<li><a href="http://jakarta.apache.org/cvsweb/index.cgi/jakarta-regexp/src/java/org/apache/regexp/RE.java?rev=1.5&amp;content-type=text/vnd.viewcvs-markup">Fixed bug</a></li>
-<li><a href="http://jakarta.apache.org/cvsweb/index.cgi/jakarta-regexp/src/java/org/apache/regexp/RE.java?rev=1.6&amp;content-type=text/vnd.viewcvs-markup">Fixed bug</a></li>
+<li><a href="http://jakarta.apache.org/cvsweb/index.cgi/jakarta-regexp/src/java/org/apache/regexp/RE.java?rev=1.4&amp;content-type=text/vnd.viewcvs-markup">
+    Fixed bug</a>: StringIndexOutOfBoundsException if paren is empty</li>
+<li><a href="http://jakarta.apache.org/cvsweb/index.cgi/jakarta-regexp/src/java/org/apache/regexp/RE.java?rev=1.5&amp;content-type=text/vnd.viewcvs-markup">
+    Fixed bug</a>: Case independent flag does not work in prefix optimization code</li>
+<li><a href="http://jakarta.apache.org/cvsweb/index.cgi/jakarta-regexp/src/java/org/apache/regexp/RE.java?rev=1.6&amp;content-type=text/vnd.viewcvs-markup">
+    New Feature</a>: Added flag MATCH_SINGLELINE - newlines are matched by '.'</li>
 </ul>
                                                 <h3>Version 1.1</h3>
                                                 <p>
