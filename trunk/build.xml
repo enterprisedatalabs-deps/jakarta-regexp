@@ -138,11 +138,7 @@
         <copy todir="${final.dir}/xdocs">
             <fileset dir="${docs.src}"/>
         </copy>
-        <copy todir="${final.dir}/build">
-            <fileset dir="build">
-                <exclude name="velocity.log"/>
-            </fileset>
-        </copy>
+        <copy file="build.xml" tofile="${final.dir}/build.xml"/>
         <copy file="LICENSE.txt" tofile="${final.dir}/LICENSE.txt"/>
         <copy file="${build.dir}/${final.name}.jar" tofile="${final.dir}/${final.name}.jar"/>
     </target>
