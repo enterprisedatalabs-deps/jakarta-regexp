@@ -92,10 +92,10 @@ public class RECompiler
     static final int NODE_TOPLEVEL = 2;                 // True if top level expr
 
     // Special types of 'escapes'
-    static final char ESC_MASK     = 0xfff0;            // Escape complexity mask
-    static final char ESC_BACKREF  = 0xffff;            // Escape is really a backreference
-    static final char ESC_COMPLEX  = 0xfffe;            // Escape isn't really a true character
-    static final char ESC_CLASS    = 0xfffd;            // Escape represents a whole class of characters
+    static final int ESC_MASK      = 0xffff0;           // Escape complexity mask
+    static final int ESC_BACKREF   = 0xfffff;           // Escape is really a backreference
+    static final int ESC_COMPLEX   = 0xffffe;           // Escape isn't really a true character
+    static final int ESC_CLASS     = 0xffffd;           // Escape represents a whole class of characters
 
     // {m,n} stacks
     int maxBrackets = 10;                               // Maximum number of bracket pairs
@@ -427,7 +427,7 @@ public class RECompiler
      * @return ESC_* code or character if simple escape
      * @exception RESyntaxException Thrown if the regular expression has invalid syntax.
      */
-    char escape() throws RESyntaxException
+    int escape() throws RESyntaxException
     {
         // "Shouldn't" happen
         if (pattern.charAt(idx) != '\\')
@@ -494,7 +494,7 @@ public class RECompiler
                             }
                         }
                     }
-                    return (char)val;
+                    return val;
                 }
 
             case 't':
@@ -533,7 +533,7 @@ public class RECompiler
                             val = ((val << 3) + (pattern.charAt(idx++) - '0'));
                         }
                     }
-                    return (char)val;
+                    return val;
                 }
 
                 // It's actually a backreference (\[1-9]), not an escape
@@ -632,7 +632,7 @@ public class RECompiler
                 case '\\':
                 {
                     // Escape always advances the stream
-                    char c;
+                    int c;
                     switch (c = escape ())
                     {
                         case ESC_COMPLEX:
@@ -685,7 +685,7 @@ public class RECompiler
                         default:
 
                             // Escape is simple so treat as a simple char
-                            simpleChar = c;
+                            simpleChar = (char) c;
                             break switchOnCharacter;
                     }
                 }
@@ -850,7 +850,7 @@ public class RECompiler
                     {
                         // Get the escaped character (advances input automatically)
                         int idxBeforeEscape = idx;
-                        char c = escape();
+                        int c = escape();
 
                         // Check if it's a simple escape (as opposed to, say, a backreference)
                         if ((c & ESC_MASK) == ESC_MASK)
@@ -861,7 +861,7 @@ public class RECompiler
                         }
 
                         // Add escaped char to atom
-                        emit(c);
+                        emit((char) c);
                         lenAtom++;
                     }
                     break;

@@ -18,6 +18,9 @@ package.
 <h3>Version 1.4-dev</h3>
 <ul>
 <li>Applied patches for Bug 
+    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=3303">3303</a>:
+    Unicode 3.0 character \\uFFFD (VG)</li>
+<li>Applied patches for Bug 
     <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=3773">3773</a>:
     Problem with parsing greedy match modifiers (VG)</li>
 <li>Applied patches for Bug 
