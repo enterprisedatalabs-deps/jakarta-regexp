@@ -32,11 +32,7 @@
       <item name="Changes"               href="/changes.html"/>
       <item name="Applet"                href="/applet.html"/>
       <item name="Javadoc"               href="/site/../regexp/apidocs/"/>
-    </menu>
-
-    <menu name="Download">
-      <item name="Binaries"              href="/site/binindex.cgi"/>
-      <item name="Source"                href="/site/srcindex.cgi"/>
+      <item name="Download"              href="/site/downloads/downloads_regexp.cgi"/>
     </menu>
 
     <menu name="Get Involved">
