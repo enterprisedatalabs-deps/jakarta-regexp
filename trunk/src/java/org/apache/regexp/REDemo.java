@@ -16,17 +16,21 @@
 
 package org.apache.regexp;
 
-import java.applet.*;
+import java.applet.Applet;
 import java.awt.*;
-import java.awt.event.*;
-import java.io.*;
+import java.awt.event.TextEvent;
+import java.awt.event.TextListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.CharArrayWriter;
+import java.io.PrintWriter;
 
 /**
  * Interactive demonstration and testing harness for regular expressions classes.
  * @author <a href="mailto:jonl@muppetlabs.com">Jonathan Locke</a>
  * @version $Id$
  */
-public class REDemo extends Applet implements TextListener 
+public class REDemo extends Applet implements TextListener
 {
     /**
      * Matcher and compiler objects
@@ -52,27 +56,27 @@ public class REDemo extends Applet implements TextListener
         setLayout(gb);
         GridBagConstraints c = new GridBagConstraints();
         c.insets = new Insets(5, 5, 5, 5);
-        c.anchor = c.EAST;
+        c.anchor = GridBagConstraints.EAST;
         gb.setConstraints(add(new Label("Regular expression:", Label.RIGHT)), c);
         c.gridy = 0;
-        c.anchor = c.WEST;
+        c.anchor = GridBagConstraints.WEST;
         gb.setConstraints(add(fieldRE = new TextField("\\[([:javastart:][:javapart:]*)\\]", 40)), c);
         c.gridx = 0;
-        c.gridy = c.RELATIVE;
-        c.anchor = c.EAST;
+        c.gridy = GridBagConstraints.RELATIVE;
+        c.anchor = GridBagConstraints.EAST;
         gb.setConstraints(add(new Label("String:", Label.RIGHT)), c);
         c.gridy = 1;
-        c.gridx = c.RELATIVE;
-        c.anchor = c.WEST;
+        c.gridx = GridBagConstraints.RELATIVE;
+        c.anchor = GridBagConstraints.WEST;
         gb.setConstraints(add(fieldMatch = new TextField("aaa([foo])aaa", 40)), c);
         c.gridy = 2;
-        c.gridx = c.RELATIVE;
-        c.fill = c.BOTH;
+        c.gridx = GridBagConstraints.RELATIVE;
+        c.fill = GridBagConstraints.BOTH;
         c.weighty = 1.0;
         c.weightx = 1.0;
         gb.setConstraints(add(outRE = new TextArea()), c);
         c.gridy = 2;
-        c.gridx = c.RELATIVE;
+        c.gridx = GridBagConstraints.RELATIVE;
         gb.setConstraints(add(outMatch = new TextArea()), c);
 
         // Listen to text changes
@@ -124,7 +128,7 @@ public class REDemo extends Applet implements TextListener
     {
         try
         {
-            // Compile program 
+            // Compile program
             r.setProgram(compiler.compile(expr));
 
             // Dump program into RE feedback area

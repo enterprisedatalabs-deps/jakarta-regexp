@@ -16,8 +16,8 @@
 
 package org.apache.regexp;
 
-import java.util.*;
-import java.io.*;
+import java.io.PrintWriter;
+import java.util.Hashtable;
 
 /**
  * A subclass of RECompiler which can dump a regular expression program
