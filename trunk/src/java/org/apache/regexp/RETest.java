@@ -98,6 +98,7 @@ public class RETest
     /**
      * Testing entrypoint.
      * @param arg Command line arguments
+     * @exception Exception thrown in case of error
     */
     public static boolean test() throws Exception
     {
@@ -287,6 +288,7 @@ public class RETest
 
     /**
      * Run automated tests in RETest.txt file (from Perl 4.0 test battery)
+    * @exception Exception thrown in case of error
     */
     void runAutomatedTests(String testDocument) throws Exception
     {

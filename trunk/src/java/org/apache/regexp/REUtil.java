@@ -74,6 +74,7 @@ public class REUtil
      * having no prefix if it's simple
      * @param matchFlags Matching style flags
      * @return The regular expression object
+     * @exception RESyntaxException thrown in case of error
      */
     public static RE createRE(String expression, int matchFlags) throws RESyntaxException
     {
@@ -89,6 +90,7 @@ public class REUtil
      * @param expression The expression, beginning with a prefix if it's complex or 
      * having no prefix if it's simple 
      * @return The regular expression object
+     * @exception RESyntaxException thrown in case of error
      */
     public static RE createRE(String expression) throws RESyntaxException
     {
