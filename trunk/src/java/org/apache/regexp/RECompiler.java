@@ -1188,14 +1188,24 @@ public class RECompiler
     int expr(int[] flags) throws RESyntaxException
     {
         // Create open paren node unless we were called from the top level (which has no parens)
-        boolean paren = false;
+        int paren = -1;
         int ret = -1;
         int closeParens = parens;
         if ((flags[0] & NODE_TOPLEVEL) == 0 && pattern.charAt(idx) == '(')
         {
-            idx++;
-            paren = true;
-            ret = node(RE.OP_OPEN, parens++);
+            // if its a cluster ( rather than a proper subexpression ie with backrefs )
+            if ( idx + 2 < len && pattern.charAt( idx + 1 ) == '?' && pattern.charAt( idx + 2 ) == ':' )
+            {
+                paren = 2;
+                idx += 3;
+                ret = node( RE.OP_OPEN_CLUSTER, 0 );
+            }
+            else
+            {
+                paren = 1;
+                idx++;
+                ret = node(RE.OP_OPEN, parens++);
+            }
         }
         flags[0] &= ~NODE_TOPLEVEL;
 
@@ -1220,7 +1230,7 @@ public class RECompiler
 
         // Create an ending node (either a close paren or an OP_END)
         int end;
-        if (paren)
+        if ( paren > 0 )
         {
             if (idx < len && pattern.charAt(idx) == ')')
             {
@@ -1230,7 +1240,14 @@ public class RECompiler
             {
                 syntaxError("Missing close paren");
             }
-            end = node(RE.OP_CLOSE, closeParens);
+            if ( paren == 1 )
+            {
+                end = node(RE.OP_CLOSE, closeParens);
+            }
+            else
+            {
+                end = node( RE.OP_CLOSE_CLUSTER, 0 );
+            }
         }
         else
         {

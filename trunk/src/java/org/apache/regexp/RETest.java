@@ -55,7 +55,7 @@ package org.apache.regexp;
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- */ 
+ */
 
 import java.io.*;
 
@@ -82,12 +82,11 @@ public class RETest
      * file RETest.txt will be used as automated testing input.
      * @param arg Command line arguments (optional regular expression)
     */
-    public static void main(String[] arg)
+    public static void main(String[] args)
     {
         try
         {
-            //new RETest(arg);
-            test();
+            test( args );
         }
         catch (Exception e)
         {
@@ -100,10 +99,26 @@ public class RETest
      * @param arg Command line arguments
      * @exception Exception thrown in case of error
     */
-    public static boolean test() throws Exception
+    public static boolean test( String[] args ) throws Exception
     {
         RETest test = new RETest();
-        test.runAutomatedTests("docs/RETest.txt");
+        // Run interactive tests against a single regexp
+        if (args.length == 2)
+        {
+            test.runInteractiveTests(args[1]);
+        }
+        else if (args.length == 1)
+        {
+            // Run automated tests
+            test.runAutomatedTests(args[0]);
+        }
+        else
+        {
+            System.out.println( "Usage: RETest ([-i] [regex]) ([/path/to/testfile.txt])" );
+            System.out.println( "By Default will run automated tests from file 'docs/RETest.txt' ..." );
+            System.out.println();
+            test.runAutomatedTests("docs/RETest.txt");
+        }
         return test.failures == 0;
     }
 
@@ -112,35 +127,6 @@ public class RETest
     */
     public RETest()
     {
-    }
-
-    /**
-     * Constructor for test
-     * @param arg Command line arguments
-    */
-    public RETest(String[] arg)
-    {
-        try
-        {
-            // Run interactive tests against a single regexp
-            if (arg.length == 2)
-            {
-                runInteractiveTests(arg[1]);
-            }
-            else if (arg.length == 1)
-            {
-                // Run automated tests 
-                runAutomatedTests(arg[0]);
-            }
-            else
-            {
-                System.out.println ( "Usage: RETest ([-i] [regex]) ([/path/to/testfile.txt])" );
-            }
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
-        }       
     }
 
     /**
@@ -159,7 +145,7 @@ public class RETest
 
             // Show program for compiled expression
             compiler.dumpProgram(new PrintWriter(System.out));
-            
+
             // Test matching against compiled expression
             while (true)
             {

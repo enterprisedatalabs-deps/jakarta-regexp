@@ -173,19 +173,19 @@ import java.util.Vector;
  *
  * <br>
  *
- *    [:alnum:]            Alphanumeric characters. 
- *    [:alpha:]            Alphabetic characters. 
- *    [:blank:]            Space and tab characters. 
- *    [:cntrl:]            Control characters. 
- *    [:digit:]            Numeric characters. 
- *    [:graph:]            Characters that are printable and are also visible. (A space is printable, but not visible, while an `a' is both.) 
- *    [:lower:]            Lower-case alphabetic characters. 
- *    [:print:]            Printable characters (characters that are not control characters.) 
- *    [:punct:]            Punctuation characters (characters that are not letter, digits, control characters, or space characters). 
- *    [:space:]            Space characters (such as space, tab, and formfeed, to name a few). 
- *    [:upper:]            Upper-case alphabetic characters. 
+ *    [:alnum:]            Alphanumeric characters.
+ *    [:alpha:]            Alphabetic characters.
+ *    [:blank:]            Space and tab characters.
+ *    [:cntrl:]            Control characters.
+ *    [:digit:]            Numeric characters.
+ *    [:graph:]            Characters that are printable and are also visible. (A space is printable, but not visible, while an `a' is both.)
+ *    [:lower:]            Lower-case alphabetic characters.
+ *    [:print:]            Printable characters (characters that are not control characters.)
+ *    [:punct:]            Punctuation characters (characters that are not letter, digits, control characters, or space characters).
+ *    [:space:]            Space characters (such as space, tab, and formfeed, to name a few).
+ *    [:upper:]            Upper-case alphabetic characters.
  *    [:xdigit:]           Characters that are hexadecimal digits.
- *         
+ *
  * <br>
  *
  *  <b><font face=times roman>Non-standard POSIX-style Character Classes</font></b>
@@ -196,7 +196,7 @@ import java.util.Vector;
  *    [:javapart:]         Part of a Java identifier
  *
  * <br>
- *         
+ *
  *  <b><font face=times roman>Predefined Classes</font></b>
  *
  * <br>
@@ -252,6 +252,7 @@ import java.util.Vector;
  *    AB                   Matches A followed by B
  *    A|B                  Matches either A or B
  *    (A)                  Used for subexpression grouping
+ *   (?:A)                 Used for subexpression clustering (just like grouping but no backrefs)
  *
  * <br>
  *
@@ -397,7 +398,9 @@ public class RE
     static final char OP_MAYBE            = '?';  // node            optional closure
     static final char OP_ESCAPE           = '\\'; // escape          special escape code char class (escape is E_* code)
     static final char OP_OPEN             = '(';  // number          nth opening paren
+    static final char OP_OPEN_CLUSTER     = '<';  //                 opening cluster
     static final char OP_CLOSE            = ')';  // number          nth closing paren
+    static final char OP_CLOSE_CLUSTER    = '>';  //                 closing cluster
     static final char OP_BACKREF          = '#';  // number          reference nth already matched parenthesized string
     static final char OP_GOTO             = 'G';  //                 nothing but a (back-)pointer
     static final char OP_NOTHING          = 'N';  //                 match null string such as in '(a|)'
@@ -418,7 +421,7 @@ public class RE
 
     // Posix character classes
     static final char POSIX_CLASS_ALNUM   = 'w';  // Alphanumerics
-    static final char POSIX_CLASS_ALPHA   = 'a';  // Alphabetics 
+    static final char POSIX_CLASS_ALPHA   = 'a';  // Alphabetics
     static final char POSIX_CLASS_BLANK   = 'b';  // Blanks
     static final char POSIX_CLASS_CNTRL   = 'c';  // Control characters
     static final char POSIX_CLASS_DIGIT   = 'd';  // Digits
@@ -945,6 +948,11 @@ public class RE
                         }
                     }
                     return idxNew;
+
+                case OP_OPEN_CLUSTER:
+                case OP_CLOSE_CLUSTER:
+                    // starting or ending the matching of a subexpression which has no backref.
+                    return matchNodes( next, maxNode, idx );
 
                 case OP_BACKREF:
                     {
