@@ -1,0 +1,202 @@
+<?xml version="1.0"?>
+
+<!-- ======================================================================= -->
+<!-- Build file                                                              -->
+<!-- ======================================================================= -->
+<project name="Jakarta-Regexp" default="jar" basedir=".">
+
+    <!-- =================================================================== -->
+    <!-- Initializes some variables                                          -->
+    <!-- =================================================================== -->
+    <property name="ant.home" value="."/>
+    <property name="Name" value="Jakarta-Regexp"/>
+    <property name="year" value="2000"/>
+    <property name="version" value="1.2"/>
+    <property name="project" value="jakarta-regexp"/>
+    <property name="build.compiler" value="classic"/>
+    <property name="build.dir" value="../bin"/>
+    <property name="build.src" value="${build.dir}/src"/>
+    <property name="build.dest" value="${build.dir}/classes"/>
+    <property name="src.java.dir" value="../src/java"/>
+    <property name="javadoc.destdir" value="../docs/api/"/>
+    <property name="final.name" value="${project}-${version}"/>
+    <property name="final.dir" value="../${final.name}/"/>
+    <property name="debug" value="off"/>
+    <property name="optimize" value="on"/>
+    <property name="deprecation" value="off"/>
+
+    <!-- Anakia -->
+    <property name="docs.src" value="../xdocs"/>
+    <property name="docs.dest" value="../docs"/>
+
+    <!-- ================================================================== -->
+    <!-- Prints useful build environment values                             -->
+    <!-- ================================================================== -->
+    <target name="env">
+        <echo message="build.compiler = ${build.compiler}"/>
+        <echo message="java.home = ${java.home}"/>
+        <echo message="user.home = ${user.home}"/>
+        <echo message="java.class.path = ${java.class.path}"/>
+        <echo message=""/>
+    </target>
+
+    <!-- =================================================================== -->
+    <!-- Copies the source code to the build directory and does filtering    -->
+    <!-- =================================================================== -->
+    <target name="prepare" depends="env">
+        <filter token="year" value="${year}"/>
+        <filter token="version" value="${version}"/>
+        <filter token="date" value="${TODAY}"/>
+
+        <available classname="org.apache.velocity.anakia.AnakiaTask" 
+            property="AnakiaTask.present"/>
+
+        <mkdir dir="${build.dir}"/>
+        <mkdir dir="${build.dest}"/>
+        <mkdir dir="${build.src}"/>
+        <chmod dir="bin/" perm="744"/>
+
+        <copy todir="${build.src}" filtering="yes">
+            <fileset dir="${src.java.dir}">
+                <include name="**/*.java"/>
+                <include name="**/*.properties"/>
+                <include name="**/package.html"/>
+            </fileset>
+        </copy>
+    </target>
+
+    <!-- =================================================================== -->
+    <!-- Compiles the source directory                                       -->
+    <!-- =================================================================== -->
+    <target name="compile" depends="prepare">
+        <javac srcdir="${build.src}"
+            destdir="${build.dest}"
+            excludes="**/package.html"
+            debug="${debug}"
+            deprecation="${deprecation}"
+            optimize="${optimize}"/>
+    </target>
+    
+    <!-- =================================================================== -->
+    <!-- Compiles the source directory and creates a .jar file               -->
+    <!-- =================================================================== -->
+    <target name="jar" depends="compile">
+        <jar jarfile="${build.dir}/${final.name}.jar"
+            basedir="${build.dest}"
+            excludes="**/package.html"/>
+    </target>
+    
+    <!-- =================================================================== -->
+    <!-- Creates the API documentation                                       -->
+    <!-- =================================================================== -->
+    <target name="javadocs" depends="prepare">
+        <mkdir dir="${javadoc.destdir}"/>
+        <javadoc
+            sourcepath="${build.src}"
+            packagenames="org.apache.regexp.*"
+            destdir="${javadoc.destdir}"
+            author="true"
+            private="true"
+            version="true"
+            use="true"
+            windowtitle="${Name} ${version} API"
+            doctitle="${Name} ${version} API"
+            bottom="Copyright &amp;copy; ${year} Apache Software Foundation. All Rights Reserved."
+            >
+    	</javadoc>
+    </target>
+    
+    <!-- =================================================================== -->
+    <!-- Package                                                             -->
+    <!-- =================================================================== -->
+    <target name="package" depends="jar,docs,javadocs">
+        <mkdir dir="${final.dir}"/>
+        
+        <copy todir="${final.dir}/src/java">
+            <fileset dir="${src.java.dir}"/>
+        </copy>
+        <copy todir="${final.dir}/docs">
+            <fileset dir="${docs.dest}">
+                <exclude name="**/dist/**"/>
+            </fileset>
+        </copy>
+        <copy todir="${final.dir}/xdocs">
+            <fileset dir="${docs.src}"/>
+        </copy>
+        <copy todir="${final.dir}/build">
+            <fileset dir="../build">
+                <exclude name="velocity.log"/>            
+            </fileset>
+        </copy>
+        <copy file="../LICENSE" tofile="${final.dir}/LICENSE"/>
+        <copy file="${build.dir}/${final.name}.jar" tofile="${final.dir}/${final.name}.jar"/>
+    </target>
+  
+    <!-- =================================================================== -->
+    <!-- Packages the distribution with ZIP                                  -->
+    <!-- =================================================================== -->
+    <target name="package-zip" depends="package">
+        <delete file="../${final.name}.zip" verbose="false"/>
+        <zip zipfile="../${final.name}.zip" basedir="../${final.name}" includes="**/**"/>
+    </target>
+    
+    <!-- =================================================================== -->
+    <!-- Packages the distribution with TAR-GZIP                             -->
+    <!-- =================================================================== -->
+    <target name="package-tgz" depends="package">
+        <delete file="../${final.name}.tar" verbose="false"/>
+        <delete file="../${final.name}.tar.gz" verbose="false"/>
+        <tar tarfile="../${final.name}.tar" basedir="../" includes="**/${final.name}/**"/>
+        <gzip zipfile="../${final.name}.tar.gz" src="../${final.name}.tar"/>
+    </target>
+    
+    <!-- =================================================================== -->
+    <!-- Packages the distribution with ZIP and TAG-GZIP                     -->
+    <!-- =================================================================== -->
+    <target name="package-all" depends="package-zip, package-tgz">
+    </target>
+
+    <!-- ================================================================== -->
+    <!-- Cleans up the build directory                                      -->
+    <!-- ================================================================== -->
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+    </target>
+
+    <!-- ================================================================== -->
+    <!-- Anakia Documentation Builder                                       -->
+    <!-- ================================================================== -->
+    <target depends="prepare" name="prepare-error" unless="AnakiaTask.present">
+        <echo>
+            AnakiaTask is not present! Please check to make sure that 
+            velocity.jar is in your classpath.
+        </echo>
+    </target>
+    
+    <target name="docs" depends="prepare-error" if="AnakiaTask.present">
+        <taskdef name="anakia" classname="org.apache.velocity.anakia.AnakiaTask"/>
+        <anakia basedir="${docs.src}" destdir="${docs.dest}/"
+             extension=".html" style="./site.vsl"
+             projectFile="stylesheets/project.xml"
+             excludes="**/stylesheets/** empty.xml"
+             includes="**/*.xml"
+             lastModifiedCheck="true"
+             velocityPropertiesFile="${docs.src}/velocity.properties">
+        </anakia>
+        <!-- Not needed for now
+        <copy todir="${docs.dest}/images" filtering="no">
+            <fileset dir="${docs.src}/images">
+                <include name="**/*.gif"/>
+                <include name="**/*.jpeg"/>
+                <include name="**/*.jpg"/>
+            </fileset>
+        </copy>
+        -->
+        <copy todir="${docs.dest}" filtering="no">
+            <fileset dir="${docs.src}">
+                <include name="RETest.txt"/>
+            </fileset>
+        </copy>
+    </target>
+    
+</project>
