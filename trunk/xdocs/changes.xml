@@ -22,12 +22,11 @@
   <properties>
     <author email="jon@latchkey.com">Jon S. Stevens</author>
     <author email="vgritsenko@apache.org">Vadim Gritsenko</author>
-    <title>Regexp Changes</title>
+    <title>Jakarta Regexp History of Changes</title>
   </properties>
 
   <body>
-    <section name="Regexp Changes">
-
+    <section name="Jakarta Regexp History of Changes">
       <p>
         This document reflects the changes between releases for the Jakarta Regexp
         package.

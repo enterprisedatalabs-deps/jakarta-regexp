@@ -21,14 +21,14 @@
 <document>
   <properties>
     <author email="vgritsenko@apache.org">Vadim Gritsenko</author>
-    <title>Regexp Applet</title>
+    <title>Jakarta Regexp Applet</title>
   </properties>
 
   <body>
     <section name="Regexp Applet">
       <p>
         This simple applet provides way for visual debugging and testing
-        regexp package.
+        Jakarta Regexp package.
       </p>
 
       <p>
