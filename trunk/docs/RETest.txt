@@ -1061,3 +1061,9 @@ bd
 acb
 YES
 b
+
+#174
+[a-z]{0,3}
+123abcdefg123
+YES
+abc

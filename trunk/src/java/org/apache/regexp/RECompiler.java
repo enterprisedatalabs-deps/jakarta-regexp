@@ -373,6 +373,10 @@ public class RECompiler
         try
         {
             bracketOpt[brackets] = Integer.parseInt(number.toString()) - bracketMin[brackets];
+            if (bracketMin[brackets] < 1)
+            {
+                bracketOpt[brackets]--;
+            }
         }
         catch (NumberFormatException e)
         {
@@ -380,7 +384,7 @@ public class RECompiler
         }
 
         // Optional repetitions must be > 0
-        if (bracketOpt[brackets] <= 0)
+        if (bracketOpt[brackets] < 0)
         {
             syntaxError("Bad range");
         }
