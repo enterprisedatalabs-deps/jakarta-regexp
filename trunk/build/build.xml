@@ -67,7 +67,7 @@
         <mkdir dir="${build.dir}"/>
         <mkdir dir="${build.dest}"/>
         <mkdir dir="${build.src}"/>
-        <chmod dir="bin/" perm="744"/>
+        <chmod dir="${build.dir}" perm="744"/>
 
         <copy todir="${build.src}" filtering="yes">
             <fileset dir="${src.java.dir}">
@@ -141,7 +141,7 @@
                 <exclude name="velocity.log"/>
             </fileset>
         </copy>
-        <copy file="../LICENSE" tofile="${final.dir}/LICENSE"/>
+        <copy file="../LICENSE.txt" tofile="${final.dir}/LICENSE.txt"/>
         <copy file="${build.dir}/${final.name}.jar" tofile="${final.dir}/${final.name}.jar"/>
     </target>
 
