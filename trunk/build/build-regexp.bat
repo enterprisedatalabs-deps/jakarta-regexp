@@ -33,7 +33,7 @@ set CP=%CLASSPATH%;ant.jar;xml.jar
 echo Classpath: %CP%
 echo JAVA_HOME: %JAVA_HOME%
 
-%JAVA_HOME%\bin\java.exe -classpath %CP% org.apache.tools.ant.Main -buildfile %BUILDFILE% %TARGET%
+%JAVA_HOME%\bin\java.exe -classpath "%CP%" org.apache.tools.ant.Main -buildfile %BUILDFILE% %TARGET%
 
 goto end
 
