@@ -366,6 +366,11 @@ public class RE
      */
     public static final int MATCH_MULTILINE       = 0x0002;
 
+    /**
+     * Consider all input a single body of text - newlines are matched by .
+     */
+    public static final int MATCH_SINGLELINE      = 0x0004;
+
     /************************************************
      *                                              *
      * The format of a node in a program is:        *
@@ -1101,12 +1106,24 @@ public class RE
 
                 case OP_ANY:
 
-                    // Match anything but a newline
-                    if (search.isEnd(idx) || search.charAt(idx++) == '\n')
-                    {
-                        return -1;
+                    if((matchFlags & MATCH_SINGLELINE) == MATCH_SINGLELINE) {
+                        // Match anything
+                        if(search.isEnd(idx))
+                        {
+                            return -1;
+                        }
+                        idx++;
+                        break;
                     }
-                    break;
+                    else
+                    {
+                        // Match anything but a newline
+                        if (search.isEnd(idx) || search.charAt(idx++) == '\n')
+                        {
+                            return -1;
+                        }
+                        break;
+                    }
 
                 case OP_ATOM:
                     {
