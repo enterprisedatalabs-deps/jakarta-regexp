@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<document>
 
+<document>
   <properties>
     <author email="jon@latchkey.com">Jon S. Stevens</author>
     <author email="vgritsenko@apache.org">Vadim Gritsenko</author>
@@ -8,7 +8,6 @@
   </properties>
 
 <body>
-
   <section name="Regexp Changes">
 
 <p>
@@ -18,6 +17,9 @@ package.
 
 <h3>Version 1.3-dev</h3>
 <ul>
+<li>New Feature: subst() can now process backreferences when flag
+    REPLACE_BACKREFERENCES is set. See API docs for details.
+    Patch provided by Tobias Schaefer. (VG)</li>
 <li>Applied patches for Bug 
     <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=16592">16592</a>:
     Syntax error: Too many bracketed closures (limit is 10) (VG)</li>

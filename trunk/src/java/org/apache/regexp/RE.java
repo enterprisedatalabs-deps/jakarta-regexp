@@ -364,6 +364,7 @@ import java.util.Vector;
  * @see RECompiler
  *
  * @author <a href="mailto:jonl@muppetlabs.com">Jonathan Locke</a>
+ * @author <a href="mailto:ts@sch-fer.de">Tobias Sch&auml;fer</a>
  * @version $Id$
  */
 public class RE implements Serializable
@@ -1651,13 +1652,18 @@ public class RE implements Serializable
      * Flag bit that indicates that subst should replace all occurrences of this
      * regular expression.
      */
-    public static final int REPLACE_ALL          = 0x0000;
+    public static final int REPLACE_ALL            = 0x0000;
 
     /**
      * Flag bit that indicates that subst should only replace the first occurrence
      * of this regular expression.
      */
-    public static final int REPLACE_FIRSTONLY    = 0x0001;
+    public static final int REPLACE_FIRSTONLY      = 0x0001;
+
+    /**
+     * Flag bit that indicates that subst should replace backreferences
+     */
+    public static final int REPLACE_BACKREFERENCES = 0x0002;
 
     /**
      * Substitutes a string for this regular expression in another string.
@@ -1665,6 +1671,7 @@ public class RE implements Serializable
      * Given a regular expression of "a*b", a String to substituteIn of
      * "aaaabfooaaabgarplyaaabwackyb" and the substitution String "-", the
      * resulting String returned by subst would be "-foo-garply-wacky-".
+     *
      * @param substituteIn String to substitute within
      * @param substitution String to substitute for all matches of this regular expression.
      * @return The string substituteIn with zero or more occurrences of the current
@@ -1683,12 +1690,23 @@ public class RE implements Serializable
      * Given a regular expression of "a*b", a String to substituteIn of
      * "aaaabfooaaabgarplyaaabwackyb" and the substitution String "-", the
      * resulting String returned by subst would be "-foo-garply-wacky-".
+     * <p>
+     * It is also possible to reference the contents of a parenthesized expression
+     * with $0, $1, ... $9. A regular expression of "http://[\\.\\w\\-\\?/~_@&=%]+",
+     * a String to substituteIn of "visit us: http://www.apache.org!" and the
+     * substitution String "&lt;a href=\"$0\"&gt;$0&lt;/a&gt;", the resulting String
+     * returned by subst would be 
+     * "visit us: &lt;a href=\"http://www.apache.org\"&gt;http://www.apache.org&lt;/a&gt;!".
+     * <p>
+     * <i>Note:</i> $0 represents the whole match.
+     *
      * @param substituteIn String to substitute within
      * @param substitution String to substitute for matches of this regular expression
      * @param flags One or more bitwise flags from REPLACE_*.  If the REPLACE_FIRSTONLY
      * flag bit is set, only the first occurrence of this regular expression is replaced.
      * If the bit is not set (REPLACE_ALL), all occurrences of this pattern will be
-     * replaced.
+     * replaced. If the flag REPLACE_BACKREFERENCES is set, all backreferences will
+     * be processed.
      * @return The string substituteIn with zero or more occurrences of the current
      * regular expression replaced with the substitution String (if this regular
      * expression object doesn't match at any position, the original String is returned
@@ -1709,8 +1727,44 @@ public class RE implements Serializable
             // Append string before match
             ret.append(substituteIn.substring(pos, getParenStart(0)));
 
-            // Append substitution
-            ret.append(substitution);
+            if ((flags & REPLACE_BACKREFERENCES) != 0)
+            {
+                // Process backreferences
+                int lCurrentPosition = 0;
+                int lLastPosition = 0;
+                int lLength = substitution.length();
+
+                while ((lCurrentPosition = substitution.indexOf("$", lCurrentPosition)) >= 0)
+                {
+                    if ((lCurrentPosition == 0 || substitution.charAt(lCurrentPosition - 1) != '\\')
+                        && lCurrentPosition+1 < lLength)
+                    {
+                        char c = substitution.charAt(lCurrentPosition + 1);
+                        if (c >= '0' && c <= '9')
+                        {
+                            // Append everything between the last and the current $ sign
+                            ret.append(substitution.substring(lLastPosition+2, lCurrentPosition));
+
+                            // Append the parenthesized expression
+                            // Note: if a parenthesized expression of the requested
+                            // index is not available "null" is added to the string
+                            ret.append(getParen(c - '0'));
+                            lLastPosition = lCurrentPosition;
+                        }
+                    }
+
+                    // Move forward, skipping past match
+                    lCurrentPosition++;
+                }
+
+                // Append everything after the last $ sign
+                ret.append(substitution.substring(lLastPosition+2,lLength));
+            }
+            else
+            {
+                // Append substitution without processing backreferences
+                ret.append(substitution);
+            }
 
             // Move forward, skipping past match
             int newpos = getParenEnd(0);
