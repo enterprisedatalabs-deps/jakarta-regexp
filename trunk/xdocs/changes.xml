@@ -17,6 +17,8 @@ package.
 
 <h3>Version 1.3-dev</h3>
 <ul>
+<li>Applied patches for Bug 
+    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=8467">8467</a>. (JSS)</li>
 <li>Fixed RE.grep() documentation to reflect a String[] is returned
     instead of an Object[].</li>
 <li>New Feature: <a href="http://www.mail-archive.com/regexp-dev%40jakarta.apache.org/msg00002.html">Clustering</a></li>
@@ -73,4 +75,3 @@ Contributions by Jon S. Stevens:
 
 </body>
 </document>
-
