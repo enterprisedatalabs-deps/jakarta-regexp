@@ -1066,6 +1066,18 @@ public class RECompiler
                     {
                         if (bracketMin[i] > 0 || bracketOpt[i] != 0) {
                             // Rewind stream and run it through again - more matchers coming
+                            for (int j = 0; j < brackets; j++) {
+                                if (j != i && bracketStart[j] < idx
+                                    && bracketStart[j] >= idxBeforeTerminal)
+                                {
+                                    brackets--;
+                                    bracketStart[j] = bracketStart[brackets];
+                                    bracketEnd[j] = bracketEnd[brackets];
+                                    bracketMin[j] = bracketMin[brackets];
+                                    bracketOpt[j] = bracketOpt[brackets];
+                                }
+                            }
+
                             idx = idxBeforeTerminal;
                         } else {
                             // Bug #1030: No optinal matches - no need to rewind
