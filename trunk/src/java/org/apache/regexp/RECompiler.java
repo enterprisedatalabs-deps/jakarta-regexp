@@ -99,13 +99,13 @@ public class RECompiler
 
     // {m,n} stacks
     static final int maxBrackets = 10;                  // Maximum number of bracket pairs
-    static int brackets = 0;                            // Number of bracket sets
-    static int[] bracketStart = null;                   // Starting point
-    static int[] bracketEnd = null;                     // Ending point
-    static int[] bracketMin = null;                     // Minimum number of matches
-    static int[] bracketOpt = null;                     // Additional optional matches
     static final int bracketUnbounded = -1;             // Unbounded value
     static final int bracketFinished = -2;              // Unbounded value
+    int brackets = 0;                                   // Number of bracket sets
+    int[] bracketStart = null;                          // Starting point
+    int[] bracketEnd = null;                            // Ending point
+    int[] bracketMin = null;                            // Minimum number of matches
+    int[] bracketOpt = null;                            // Additional optional matches
 
     // Lookup table for POSIX character class names
     static Hashtable hashPOSIX = new Hashtable();
