@@ -1392,7 +1392,7 @@ public class RECompiler
             }
 
             // Move elements down
-            while (index++ < num)
+            while (++index < num)
             {
                 if (index - 1 >= 0)
                 {
