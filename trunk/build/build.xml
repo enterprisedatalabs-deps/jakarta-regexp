@@ -69,7 +69,7 @@
         <mkdir dir="${build.dir}"/>
         <mkdir dir="${build.dest}"/>
         <mkdir dir="${build.src}"/>
-        <chmod dir="${build.dir}" perm="744"/>
+        <chmod dir="${build.dir}" perm="774"/>
 
         <copy todir="${build.src}" filtering="yes">
             <fileset dir="${src.java.dir}">
