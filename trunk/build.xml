@@ -140,7 +140,7 @@
             <fileset dir="${docs.src}"/>
         </copy>
         <copy file="build.xml" tofile="${final.dir}/build.xml"/>
-        <copy file="LICENSE.txt" tofile="${final.dir}/LICENSE.txt"/>
+        <copy file="LICENSE" tofile="${final.dir}/LICENSE"/>
         <copy file="README" tofile="${final.dir}/README"/>
         <copy file="${build.dir}/${final.name}.jar" tofile="${final.dir}/${final.name}.jar"/>
     </target>

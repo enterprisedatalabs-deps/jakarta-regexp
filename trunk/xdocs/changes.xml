@@ -1,5 +1,23 @@
 <?xml version="1.0"?>
 
+<!--
+  - Copyright 1999-2004 The Apache Software Foundation.
+  -
+  - Licensed under the Apache License, Version 2.0 (the "License");
+  - you may not use this file except in compliance with the License.
+  - You may obtain a copy of the License at
+  -
+  -     http://www.apache.org/licenses/LICENSE-2.0
+  -
+  - Unless required by applicable law or agreed to in writing, software
+  - distributed under the License is distributed on an "AS IS" BASIS,
+  - WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  - See the License for the specific language governing permissions and
+  - limitations under the License.
+  -
+  - CVS $Id$
+  -->
+
 <document>
   <properties>
     <author email="jon@latchkey.com">Jon S. Stevens</author>
@@ -7,16 +25,18 @@
     <title>Regexp Changes</title>
   </properties>
 
-<body>
-  <section name="Regexp Changes">
+  <body>
+    <section name="Regexp Changes">
 
-<p>
-This document reflects the changes between releases for the Jakarta Regexp
-package.
-</p>
+      <p>
+        This document reflects the changes between releases for the Jakarta Regexp
+        package.
+      </p>
 
 <h3>Version 1.4-dev</h3>
 <ul>
+<li>Regexp is relicensed to <a href="http://www.apache.org/licenses/LICENSE-2.0">
+    Apache License, Version 2.0</a> (VG)</li>
 <li>Fixed Bug 
     <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=2525">2525</a>:
     Leading zero-length string splitted by RE (VG)</li>
@@ -138,7 +158,6 @@ Contributions by Jon S. Stevens:
 <li>Repackaging from original contribution. No major code changes.</li>
 </ul>
 
-  </section>
-
-</body>
+    </section>
+  </body>
 </document>
