@@ -608,5 +608,16 @@ public class RETest
         {
             fail("Wrong subst() result: " + s);
         }
+
+        // Test subst() with backreferences without leading characters
+        // before first backreference
+        r = new RE("(.*?)=(.*)");
+        s = r.subst("variable=value",
+                           "$1_test_$212", RE.REPLACE_BACKREFERENCES);
+        if (!s.equals("variable_test_value12"))
+        {
+            fail("Wrong subst() result: " + s);
+        }
+
     }
 }
