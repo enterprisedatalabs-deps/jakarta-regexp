@@ -152,7 +152,7 @@
     <!-- =================================================================== -->
     <target name="package-zip" depends="package">
         <delete file="../${final.name}.zip" verbose="false"/>
-        <zip zipfile="../${final.name}.zip" basedir="../${final.name}" includes="**/**"/>
+        <zip zipfile="../${final.name}.zip" basedir="../" includes="${final.name}/**"/>
     </target>
 
     <!-- =================================================================== -->
