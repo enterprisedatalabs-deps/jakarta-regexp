@@ -432,6 +432,27 @@ public class RETest
         if (!r.match("\u2029abc")) {
             fail("\"\\u2029abc\" doesn't match \"^abc$\"");
         }
+
+        // Test MATCH_MULTILINE. Test that '.' does not mathces new line.
+        r = new RE("^a.*b$", RE.MATCH_MULTILINE);
+        if (r.match("a\nb")) {
+            fail("\"a\\nb\" matches \"^a.*b$\"");
+        }
+        if (r.match("a\rb")) {
+            fail("\"a\\rb\" matches \"^a.*b$\"");
+        }
+        if (r.match("a\r\nb")) {
+            fail("\"a\\r\\nb\" matches \"^a.*b$\"");
+        }
+        if (r.match("a\u0085b")) {
+            fail("\"a\\u0085b\" matches \"^a.*b$\"");
+        }
+        if (r.match("a\u2028b")) {
+            fail("\"a\\u2028b\" matches \"^a.*b$\"");
+        }
+        if (r.match("a\u2029b")) {
+            fail("\"a\\u2029b\" matches \"^a.*b$\"");
+        }
     }
 
     private void testPrecompiledRE()

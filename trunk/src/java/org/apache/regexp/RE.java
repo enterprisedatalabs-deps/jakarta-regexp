@@ -1069,7 +1069,7 @@ public class RE implements Serializable
                         if ((matchFlags & MATCH_MULTILINE) == MATCH_MULTILINE)
                         {
                             // Give up if we're not at the end of a line
-                            if (! isNewline(idx)) {
+                            if (!isNewline(idx)) {
                                 return -1;
                             } else {
                                 break;
@@ -1156,18 +1156,17 @@ public class RE implements Serializable
                         {
                             return -1;
                         }
-                        idx++;
-                        break;
                     }
                     else
                     {
                         // Match anything but a newline
-                        if (search.isEnd(idx) || search.charAt(idx++) == '\n')
+                        if (search.isEnd(idx) || isNewline(idx))
                         {
                             return -1;
                         }
-                        break;
                     }
+                    idx++;
+                    break;
 
                 case OP_ATOM:
                     {
