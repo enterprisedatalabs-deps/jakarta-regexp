@@ -44,6 +44,7 @@
     <!-- Copies the source code to the build directory and does filtering    -->
     <!-- =================================================================== -->
     <target name="prepare" depends="env">
+        <tstamp/>
         <filter token="year" value="${year}"/>
         <filter token="version" value="${version}"/>
         <filter token="date" value="${TODAY}"/>
