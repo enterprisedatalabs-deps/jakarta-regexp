@@ -8,6 +8,7 @@
     <!-- =================================================================== -->
     <!-- Initializes some variables                                          -->
     <!-- =================================================================== -->
+    <property file="${user.home}/.jakarta-regexp.properties"/>
     <property name="ant.home" value="."/>
     <property name="Name" value="Jakarta-Regexp"/>
     <property name="year" value="2001"/>

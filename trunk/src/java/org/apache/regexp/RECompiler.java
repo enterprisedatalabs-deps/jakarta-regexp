@@ -71,6 +71,7 @@ import java.util.Hashtable;
  * @see recompile
  *
  * @author <a href="mailto:jonl@muppetlabs.com">Jonathan Locke</a>
+ * @author <a href="mailto:gholam@xtra.co.nz">Michael McCallum</a>
  * @version $Id$
  */
 public class RECompiler
@@ -203,14 +204,29 @@ public class RECompiler
     void setNextOfEnd(int node, int pointTo)
     {
         // Traverse the chain until the next offset is 0
-        int next;
-        while ((next = instruction[node + RE.offsetNext]) != 0)
+        int next = instruction[node + RE.offsetNext];
+        // while the 'node' is not the last in the chain
+        // and the 'node' is not the last in the program.
+        while ( next != 0 && node < lenInstruction )
         {
+            // if the node we are supposed to point to is in the chain then
+            // point to the end of the program instead.
+            // Michael McCallum <gholam@xtra.co.nz>
+            // FIXME: // This is a _hack_ to stop infinite programs.
+            // I believe that the implementation of the reluctant matches is wrong but
+            // have not worked out a better way yet.
+            if ( node == pointTo ) {
+              pointTo = lenInstruction;
+            }
             node += next;
+            next = instruction[node + RE.offsetNext];
         }
-
-        // Point the last node in the chain to pointTo.
-        instruction[node + RE.offsetNext] = (char)(short)(pointTo - node);
+        // if we have reached the end of the program then dont set the pointTo.
+        // im not sure if this will break any thing but passes all the tests.
+        if ( node < lenInstruction ) {
+            // Point the last node in the chain to pointTo.
+            instruction[node + RE.offsetNext] = (char)(short)(pointTo - node);
+        }
     }
 
     /**
@@ -1258,13 +1274,18 @@ public class RECompiler
         setNextOfEnd(ret, end);
 
         // Hook the ends of each branch to the end node
-        for (int next = -1, i = ret; next != 0; next = instruction[i + RE.offsetNext], i += next)
+        int currentNode = ret;
+        int nextNodeOffset = instruction[ currentNode + RE.offsetNext ];
+        // while the next node o
+        while ( nextNodeOffset != 0 && currentNode < lenInstruction )
         {
             // If branch, make the end of the branch's operand chain point to the end node.
-            if (instruction[i + RE.offsetOpcode] == RE.OP_BRANCH)
+            if ( instruction[ currentNode + RE.offsetOpcode ] == RE.OP_BRANCH )
             {
-                setNextOfEnd(i + RE.nodeSize, end);
+                setNextOfEnd( currentNode + RE.nodeSize, end );
             }
+            nextNodeOffset = instruction[ currentNode + RE.offsetNext ];
+            currentNode += nextNodeOffset;
         }
 
         // Return the node list

@@ -21,7 +21,7 @@ package org.apache.regexp;
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
+ *    any, must include the following acknowlegement:
  *       "This product includes software developed by the 
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
@@ -57,7 +57,11 @@ package org.apache.regexp;
  *
  */
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.io.File;
 
 /**
  * Data driven (and optionally interactive) testing harness to exercise regular
@@ -65,17 +69,21 @@ import java.io.*;
  *
  * @author <a href="mailto:jonl@muppetlabs.com">Jonathan Locke</a>
  * @author <a href="mailto:jon@latchkey.com">Jon S. Stevens</a>
+ * @author <a href="mailto:gholam@xtra.co.nz">Michael McCallum</a>
  * @version $Id$
  */
 public class RETest
 {
-    // Construct a matcher and a debug compiler
-    RE r = new RE();
-    REDebugCompiler compiler = new REDebugCompiler();
-
     // True if we want to see output from success cases
     static final boolean showSuccesses = false;
 
+    // A new line character.
+    static final String NEW_LINE = System.getProperty( "line.separator" );
+
+    // Construct a matcher and a debug compiler
+    RE r = new RE();
+    REDebugCompiler compiler = new REDebugCompiler();
+    
     /**
      * Main program entrypoint.  If an argument is given, it will be compiled
      * and interactive matching will ensue.  If no argument is given, the
@@ -141,13 +149,16 @@ public class RETest
             r.setProgram(compiler.compile(expr));
 
             // Show expression
-            say("\n" + expr + "\n");
+            say("" + NEW_LINE + "" + expr + "" + NEW_LINE + "");
 
             // Show program for compiled expression
-            compiler.dumpProgram(new PrintWriter(System.out));
+            PrintWriter writer = new PrintWriter( System.out );
+            compiler.dumpProgram( writer );
+            writer.flush();
 
+            boolean running = true;
             // Test matching against compiled expression
-            while (true)
+            while ( running )
             {
                 // Read from keyboard
                 BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
@@ -155,18 +166,26 @@ public class RETest
                 System.out.flush();
                 String match = br.readLine();
 
-                // Try a match against the keyboard input
-                if (r.match(match))
+                if ( match != null )
                 {
-                    say("Match successful.");
+                    // Try a match against the keyboard input
+                    if (r.match(match))
+                    {
+                        say("Match successful.");
+                    }
+                    else
+                    {
+                        say("Match failed.");
+                    }
+
+                    // Show subparen registers
+                    showParens(r);
                 }
                 else
                 {
-                    say("Match failed.");
+                    running = false;
+                    System.out.println();
                 }
-
-                // Show subparen registers
-                showParens(r);
             }
         }
         catch (Exception e)
@@ -187,21 +206,25 @@ public class RETest
     }
 
     /**
-     * Fail with an error
-     * @param s Failure description
+    * Fail with an error.
+    * Will print a big failure message to System.out.
+    * @param s Failure description
     */
     void fail(String s)
     {
         failures++;
-        say("\n");
+        say("" + NEW_LINE + "");
         say("*******************************************************");
         say("*********************  FAILURE!  **********************");
         say("*******************************************************");
-        say("\n");
+        say("" + NEW_LINE + "");
         say(s);
-        say("");        
-        compiler.dumpProgram(new PrintWriter(System.out));
-        say("\n");
+        say("");
+        // make sure the writer gets flushed.
+        PrintWriter writer = new PrintWriter( System.out );
+        compiler.dumpProgram( writer );
+        writer.flush();
+        say("" + NEW_LINE + "");
     }
 
     /**
@@ -231,7 +254,7 @@ public class RETest
     */
     void show()
     {
-        say("\n-----------------------\n");
+        say("" + NEW_LINE + "-----------------------" + NEW_LINE + "");
         say("Expression #" + (n) + " \"" + expr + "\" ");
     }
 
@@ -371,7 +394,9 @@ public class RETest
                     }
 
                     // Wasn't supposed to be an error
-                    fail("Produces the unexpected error \"" + e.getMessage() + "\"");
+                    String message = e.getMessage() == null ? e.toString() : e.getMessage();
+                    fail("Produces an unexpected exception \"" + message + "\"");
+                    e.printStackTrace();
                 }
                 catch (Error e)
                 {
@@ -472,14 +497,14 @@ public class RETest
                 }
 
                 // Matcher blew it
-                catch (Exception e)
+                catch(Exception e)
                 {
                     fail("Matcher threw exception: " + e.toString());
                     e.printStackTrace();
                 }
 
                 // Internal error
-                catch (Error e)
+                catch(Error e)
                 {
                     fail("Matcher threw fatal error \"" + e.getMessage() + "\"");
                     e.printStackTrace();
@@ -492,9 +517,9 @@ public class RETest
         }
 
         // Show match time
-        System.out.println ("\n\nMatch time = " + (System.currentTimeMillis() - ms) + " ms.");
+        System.out.println( NEW_LINE + NEW_LINE + "Match time = " + (System.currentTimeMillis() - ms) + " ms.");
 
         // Print final results
-        System.out.println ("\nTests complete.  " + n + " tests, " + failures + " failure(s).");
+        System.out.println( NEW_LINE + "Tests complete.  " + n + " tests, " + failures + " failure(s).");
     }
 }

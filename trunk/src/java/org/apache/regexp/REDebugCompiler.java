@@ -95,6 +95,8 @@ public class REDebugCompiler extends RECompiler
         hashOpcode.put(new Integer(RE.OP_CLOSE),            "OP_CLOSE");
         hashOpcode.put(new Integer(RE.OP_BACKREF),          "OP_BACKREF");
         hashOpcode.put(new Integer(RE.OP_POSIXCLASS),       "OP_POSIXCLASS");
+        hashOpcode.put(new Integer(RE.OP_OPEN_CLUSTER),      "OP_OPEN_CLUSTER");
+        hashOpcode.put(new Integer(RE.OP_CLOSE_CLUSTER),      "OP_CLOSE_CLUSTER");
     }
 
     /**
@@ -146,6 +148,38 @@ public class REDebugCompiler extends RECompiler
         // Return opcode as a string and opdata value
         return opcodeToString(opcode) + ", opdata = " + opdata;
     }
+
+    /**
+     * Inserts a node with a given opcode and opdata at insertAt.  The node relative next
+     * pointer is initialized to 0.
+     * @param opcode Opcode for new node
+     * @param opdata Opdata for new node (only the low 16 bits are currently used)
+     * @param insertAt Index at which to insert the new node in the program * /
+    void nodeInsert(char opcode, int opdata, int insertAt) {
+        System.out.println( "====> " + opcode + " " + opdata + " " + insertAt );
+        PrintWriter writer = new PrintWriter( System.out );
+        dumpProgram( writer );
+        super.nodeInsert( opcode, opdata, insertAt );
+        System.out.println( "====< " );
+        dumpProgram( writer );
+        writer.flush();
+    }/**/
+
+
+    /**
+    * Appends a node to the end of a node chain
+    * @param node Start of node chain to traverse
+    * @param pointTo Node to have the tail of the chain point to * /
+    void setNextOfEnd(int node, int pointTo) {
+        System.out.println( "====> " + node + " " + pointTo );
+        PrintWriter writer = new PrintWriter( System.out );
+        dumpProgram( writer );
+        super.setNextOfEnd( node, pointTo );
+        System.out.println( "====< " );
+        dumpProgram( writer );
+        writer.flush();
+    }/**/
+
 
     /**
      * Dumps the current program to a PrintWriter
