@@ -1724,7 +1724,7 @@ public class RE
      * a regular expression of "a*b" and an array of String objects of [foo, aab, zzz,
      * aaaab], the array of Strings returned by grep would be [aab, aaaab].
      * @param search Array of Objects to search 
-     * @return Array of Objects whose toString value matches this regular expression.
+     * @return Array of Strings whose toString() value matches this regular expression.
      */
     public String[] grep(Object[] search)
     {
