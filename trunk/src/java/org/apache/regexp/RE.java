@@ -962,7 +962,7 @@ public class RE
                         int l = e - s;
 
                         // If there's not enough input left, give up.
-                        if (search.isEnd(idx + l))
+                        if (search.isEnd(idx + l - 1))
                         {
                             return -1;
                         }
