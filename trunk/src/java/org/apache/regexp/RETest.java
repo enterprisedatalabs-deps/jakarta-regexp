@@ -806,9 +806,9 @@ final class RETestCase
             log.append("   Paren " + p + ": " + regexp.getParen(p) + "\n");
 
             // Compare expected result with actual
-            if (parens[p].length() == 0 && regexp.getParen(p) == null)
+            if ("null".equals(parens[p]) && regexp.getParen(p) == null)
             {
-                // Consider "" in test file equal to null
+                // Consider "null" in test file equal to null
                 continue;
             }
             if (!assertEquals(log, "Wrong register " + p, parens[p], regexp.getParen(p)))
