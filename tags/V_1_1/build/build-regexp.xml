@@ -1,0 +1,121 @@
+<?xml version="1.0"?>
+
+<!-- ======================================================================= -->
+<!-- Build file                                                      -->
+<!-- ======================================================================= -->
+<project name="Jakarta-Regexp" default="main" basedir=".">
+
+    <!-- =================================================================== -->
+    <!-- Initializes some variables                                          -->
+    <!-- =================================================================== -->
+    <target name="init">    
+        <property name="ant.home" value="."/>
+        <property name="Name" value="Jakarta-Regexp"/>
+        <property name="year" value="2000"/>
+        <property name="version" value="1.1"/>
+        <property name="project" value="jakarta-regexp"/>
+        <property name="build.compiler" value="classic"/>
+        <property name="build.dir" value="../bin"/>
+        <property name="build.src" value="${build.dir}/src"/>
+        <property name="build.dest" value="${build.dir}/classes"/>
+        <property name="src.java.dir" value="../src/java"/>
+        <property name="javadoc.destdir" value="../docs/apidocs"/>
+        <property name="final.name" value="${project}-${version}"/>
+        <property name="final.dir" value="../${final.name}/"/>
+        <property name="debug" value="off"/>
+        <property name="optimize" value="on"/>
+        <property name="deprecation" value="off"/>
+        
+        <filter token="year" value="${year}"/>
+        <filter token="version" value="${version}"/>
+        <filter token="date" value="${TODAY}"/>
+    </target>
+
+    <!-- =================================================================== -->
+    <!-- Copies the source code to the build directory and does filtering    -->
+    <!-- =================================================================== -->
+    <target name="prepare" depends="init">
+        <mkdir dir="${build.dir}"/>
+        <mkdir dir="${build.dest}"/>
+        <mkdir dir="${build.src}"/>
+        <chmod src="bin/antRun" perm="744"/>
+
+        <copydir src="${src.java.dir}" dest="${build.src}" 
+            includes="**/*.java **/*.properties"
+            filtering="on"/>
+    </target>
+
+    <!-- =================================================================== -->
+    <!-- Compiles the source directory                                       -->
+    <!-- =================================================================== -->
+    <target name="compile" depends="prepare">
+        <javac srcdir="${build.src}"
+            destdir="${build.dest}"
+            debug="${debug}"
+            deprecation="${deprecation}"
+            optimize="${optimize}"/>
+    </target>
+    
+    <!-- =================================================================== -->
+    <!-- Compiles the source directory and creates a .jar file               -->
+    <!-- =================================================================== -->
+    <target name="jar" depends="compile">
+        <jar jarfile="${build.dir}/${final.name}.jar"
+            basedir="${build.dest}"
+            includes="org/**"
+            excludes="**/package.html"/>
+    </target>
+    
+    <!-- =================================================================== -->
+    <!-- Creates the API documentation                                       -->
+    <!-- =================================================================== -->
+    <target name="javadocs" depends="prepare">
+        <mkdir dir="${javadoc.destdir}"/>
+        <javadoc packagenames="org.apache.regexp.*"
+            sourcepath="${build.src}"
+            destdir="${javadoc.destdir}"
+            author="true"
+            private="true"
+            version="true"
+            windowtitle="${Name} ${version} API"
+            doctitle="${Name} ${version} API"
+            bottom="Copyright &#169; ${year} Apache Software Foundation. All Rights Reserved."
+        />
+    </target>
+    
+    <!-- =================================================================== -->
+    <!-- Package                                                             -->
+    <!-- =================================================================== -->
+    <target name="package" depends="jar,javadocs">
+        <mkdir dir="${final.dir}"/>
+        <mkdir dir="${final.dir}/src/java"/>
+        <copydir src="${build.dir}/src/" dest="${final.dir}/src/java/"/>
+        <copydir src="../docs" dest="${final.dir}/docs"
+            excludes="**/dist/**"/>
+        <copydir src="../build" dest="${final.dir}/build"/>
+        <copyfile src="../LICENSE" dest="${final.dir}/LICENSE"/>
+
+        <copyfile src="${build.dir}/${final.name}.jar" dest="${final.dir}/${final.name}.jar"/>
+    </target>
+  
+    <!-- =================================================================== -->
+    <!-- Packages the distribution with ZIP                                  -->
+    <!-- =================================================================== -->
+    <target name="package-zip" depends="package">
+        <zip zipfile="../${Name}-${version}.zip" basedir="../" includes="**/${final.name}/**"/>
+    </target>
+    
+    <!-- =================================================================== -->
+    <!-- Packages the distribution with TAR-GZIP                             -->
+    <!-- =================================================================== -->
+    <target name="package-tgz" depends="package">
+        <tar tarfile="../${Name}-${version}.tar" basedir="../" includes="**/${final.name}/**"/>
+        <gzip zipfile="../${Name}-${version}.tar.gz" src="../${Name}-${version}.tar"/>
+    </target>
+    
+    <!-- =================================================================== -->
+    <!-- Packages the distribution with ZIP and TAG-GZIP                     -->
+    <!-- =================================================================== -->
+    <target name="package-all" depends="package-zip, package-tgz">
+    </target>
+</project>
