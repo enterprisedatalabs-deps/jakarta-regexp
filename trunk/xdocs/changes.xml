@@ -17,6 +17,9 @@ package.
 
 <h3>Version 1.4-dev</h3>
 <ul>
+<li>Applied patches for Bug 
+    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=3273">3273</a>:
+    CharacterArrayCharacterIterator docs and implementation mismatch (VG)</li>
 <li>Fixed Bug 
     <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=22928">22928</a>:
     subst() with REPLACE_BACKREFERENCES cuts first 2 characters (VG)</li>
