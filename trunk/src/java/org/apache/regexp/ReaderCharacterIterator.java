@@ -66,7 +66,7 @@ import java.io.IOException;
  */
 public final class ReaderCharacterIterator implements CharacterIterator
 {
-    /** Underlying is */
+    /** Underlying reader */
     private final Reader reader;
 
     /** Buffer of read chars */
@@ -75,7 +75,7 @@ public final class ReaderCharacterIterator implements CharacterIterator
     /** read end? */
     private boolean closed;
 
-    /** @param is an Reader, which is parsed */
+    /** @param reader a Reader, which is parsed */
     public ReaderCharacterIterator(Reader reader)
     {
         this.reader = reader;
