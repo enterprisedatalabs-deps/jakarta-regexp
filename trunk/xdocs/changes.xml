@@ -17,6 +17,9 @@ package.
 
 <h3>Version 1.4-dev</h3>
 <ul>
+<li>Fixed Bug 
+    <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=2525">2525</a>:
+    Leading zero-length string splitted by RE (VG)</li>
 <li>Applied patches for Bug 
     <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=4137">4137</a>:
     Regexp match gets different results on different platforms (VG)</li>
