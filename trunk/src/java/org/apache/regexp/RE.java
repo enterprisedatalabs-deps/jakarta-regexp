@@ -652,9 +652,10 @@ public class RE
      */
     public String getParen(int which)
     {
-        if (which < parenCount)
+        int start;
+        if (which < parenCount && (start = getParenStart(which)) >= 0)
         {
-            return search.substring(getParenStart(which), getParenEnd(which));
+            return search.substring(start, getParenEnd(which));
         }
         return null;
     }
