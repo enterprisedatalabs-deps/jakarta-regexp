@@ -65,6 +65,7 @@ for release.</li>
 <li>Craig McClanahan is responsible for setting up the CVS and mailing lists.</li>
 <li><a href="mailto:ales AT netbeans.com">Ales Novak</a> has contributed
 bug fixes and feature enhancements.</li>
+<li>Michael McCallum contributed a patch to add clustering support.</li>
 </ul>
 
   </section>
