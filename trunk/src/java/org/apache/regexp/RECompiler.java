@@ -1291,7 +1291,9 @@ public class RECompiler
         }
 
         // Return the result
-        return new REProgram(instruction, lenInstruction);
+        char[] ins = new char[lenInstruction];
+        System.arraycopy(instruction, 0, ins, 0, lenInstruction);
+        return new REProgram(ins);
     }
 
     /**

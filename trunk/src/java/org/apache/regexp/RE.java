@@ -437,11 +437,13 @@ public class RE
     static final int offsetNext   = 2;            // Next index offset (third char)
     static final int nodeSize     = 3;            // Node size (in chars)
 
+    /** Line Separator */
+    static final String NEWLINE = System.getProperty("line.separator");
+
     // State of current program
     REProgram program;                            // Compiled regular expression 'program'
-    String search;                                // The string being matched against
+    CharacterIterator search;                                // The string being matched against
     int idx;                                      // Current index in string being searched
-    int len;                                      // Length of string being searched
     int matchFlags;                               // Match behaviour flags
 
     // Parenthesized subexpressions
@@ -842,9 +844,6 @@ public class RE
         // Our current place in the string
         int idx = idxStart;
 
-        // Length of string to match against
-        int len = this.len;
-
         // Loop while node is valid
         int next, opcode, opdata;
         int idxNew;
@@ -963,7 +962,7 @@ public class RE
                         int l = e - s;
 
                         // If there's not enough input left, give up.
-                        if (idx + l > len)
+                        if (search.isEnd(idx + l))
                         {
                             return -1;
                         }
@@ -1003,9 +1002,10 @@ public class RE
                         if ((matchFlags & MATCH_MULTILINE) == MATCH_MULTILINE)
                         {
                             // If not at start of line, give up
-                            if (idx <= 0 || search.charAt(idx - 1) != '\n') // JWL - bugbug: isLineTerminator... ???
-                            {
+                            if (idx <= 0 || !isNewline(idx - 1)) {
                                 return -1;
+                            } else {
+                                break;
                             }
                         }
                         return -1;
@@ -1015,15 +1015,16 @@ public class RE
                 case OP_EOL:
 
                     // If we're not at the end of string
-                    if (len != 0 && idx != len)
+                    if (!search.isEnd(0) && !search.isEnd(idx))
                     {
                         // If we're multi-line matching
                         if ((matchFlags & MATCH_MULTILINE) == MATCH_MULTILINE)
                         {
                             // Give up if we're not at the end of a line
-                            if (search.charAt(idx) != '\n')
-                            {
+                            if (! isNewline(idx)) {
                                 return -1;
+                            } else {
+                                break;
                             }
                         }
                         return -1;
@@ -1040,7 +1041,7 @@ public class RE
                         case E_BOUND:
                             {
                                 char cLast = ((idx == getParenStart(0)) ? '\n' : search.charAt(idx - 1));
-                                char cNext = ((idx == len) ? '\n' : search.charAt(idx));
+                                char cNext = ((search.isEnd(idx)) ? '\n' : search.charAt(idx));
                                 if ((Character.isLetterOrDigit(cLast) == Character.isLetterOrDigit(cNext)) == (opdata == E_BOUND))
                                 {
                                     return -1;
@@ -1057,7 +1058,7 @@ public class RE
                         case E_NSPACE:
 
                             // Give up if out of input
-                            if (idx >= len)
+                            if (search.isEnd(idx))
                             {
                                 return -1;
                             }
@@ -1100,7 +1101,7 @@ public class RE
                 case OP_ANY:
 
                     // Match anything but a newline
-                    if (idx >= len || search.charAt(idx++) == '\n')
+                    if (search.isEnd(idx) || search.charAt(idx++) == '\n')
                     {
                         return -1;
                     }
@@ -1109,7 +1110,7 @@ public class RE
                 case OP_ATOM:
                     {
                         // Match an atom value
-                        if (idx >= len)
+                        if (search.isEnd(idx))
                         {
                             return -1;
                         }
@@ -1119,7 +1120,7 @@ public class RE
                         int startAtom = node + nodeSize;
 
                         // Give up if not enough input remains to have a match
-                        if (len - idx < lenAtom)
+                        if (search.isEnd(lenAtom + idx - 1))
                         {
                             return -1;
                         }
@@ -1151,7 +1152,7 @@ public class RE
                 case OP_POSIXCLASS:
                     {
                         // Out of input?
-                        if (idx >= len)
+                        if (search.isEnd(idx))
                         {
                             return -1;
                         }
@@ -1292,7 +1293,7 @@ public class RE
                 case OP_ANYOF:
                     {
                         // Out of input?
-                        if (idx >= len)
+                        if (search.isEnd(idx))
                         {
                             return -1;
                         }
@@ -1444,7 +1445,19 @@ public class RE
      * @param i Index to start searching at
      * @return True if string matched
      */
-    public boolean match(String search, int i)
+    public boolean match(String search, int i) 
+    {
+        return match(new StringCharacterIterator(search), i);
+    }
+
+    /**
+     * Matches the current regular expression program against a character array,
+     * starting at a given index.
+     * @param search String to match against
+     * @param i Index to start searching at
+     * @return True if string matched
+     */
+    public boolean match(CharacterIterator search, int i)
     {
         // There is no compiled program to search with!
         if (program == null)
@@ -1456,13 +1469,12 @@ public class RE
 
         // Save string to search
         this.search = search;
-        this.len = search.length();
 
         // Can we optimize the search by looking for a prefix string?
         if (program.prefix == null)
         {
             // Unprefixed matching must try for a match at each character
-            for ( ; i <= len; i++)
+            for ( ;! search.isEnd(i - 1); i++)
             {
                 // Try a match at index i
                 if (matchAt(i))
@@ -1476,7 +1488,7 @@ public class RE
         {
             // Prefix-anchored matching is possible
             char[] prefix = program.prefix;
-            for ( ; i + prefix.length <= len; i++)
+            for ( ;! search.isEnd(i + prefix.length - 1); i++)
             {
                 // If the first character of the prefix matches
                 if (search.charAt(i) == prefix[0])
@@ -1700,5 +1712,24 @@ public class RE
         String[] ret = new String[v.size()];
         v.copyInto(ret);
         return ret;
+    }
+
+    /** @return true if at the i-th position in the 'search' a newline ends */
+    private boolean isNewline(int i) {
+
+        if (i < NEWLINE.length() - 1) {
+            return false;
+        }
+
+        if (search.charAt(i) == '\n') {
+            return true;
+        }
+
+        for (int j = NEWLINE.length() - 1; j >= 0; j--, i--) {
+            if (NEWLINE.charAt(j) != search.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
     }
 }
