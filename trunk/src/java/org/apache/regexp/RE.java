@@ -1694,7 +1694,7 @@ public class RE implements Serializable
                 }
 
                 // Append everything after the last $ sign
-                ret.append(substitution.substring(lLastPosition+2,lLength));
+                ret.append(substitution.substring(lLastPosition + 2, lLength));
             }
             else
             {

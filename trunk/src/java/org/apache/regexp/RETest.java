@@ -379,7 +379,7 @@ public class RETest
             fail("\"\\u2029abc\" doesn't match \"^abc$\"");
         }
 
-        // Test MATCH_MULTILINE. Test that '.' does not mathces new line.
+        // Test MATCH_MULTILINE. Test that '.' does not matches new line.
         r = new RE("^a.*b$", RE.MATCH_MULTILINE);
         if (r.match("a\nb")) {
             fail("\"a\\nb\" matches \"^a.*b$\"");
