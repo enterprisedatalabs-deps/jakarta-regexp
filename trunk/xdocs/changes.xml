@@ -15,7 +15,7 @@ This document reflects the changes between releases for the Jakarta Regexp
 package.
 </p>
 
-<h3>Version 1.3-dev</h3>
+<h3>Version 1.3</h3>
 <ul>
 <li>Fixed Bug 
     <a href="http://nagoya.apache.org/bugzilla/show_bug.cgi?id=22804">22804</a>:
