@@ -25,8 +25,12 @@ do
     CLASSPATH=$CLASSPATH:"$i"
 done
 # Add in the jakarta-site2 library files
-for i in ../../jakarta-site2/lib/*.jar
-do
+for i in ../../jakarta-site2/lib/*.jar; do
+    CLASSPATH=$CLASSPATH:"$i"
+done
+
+# Add in the jakarta-site2 library files
+for i in ../bin/jakarta-regexp-*.jar; do
     CLASSPATH=$CLASSPATH:"$i"
 done
 
@@ -35,6 +39,6 @@ if [ "$OSTYPE" = "cygwin32" ] || [ "$OSTYPE" = "cygwin" ] ; then
    CLASSPATH=`cygpath --path --windows "$CLASSPATH"`
 fi
 
-CLASSPATH=$CLASSPATH:../bin/jakarta-regexp-1.3-dev.jar
+CLASSPATH=$CLASSPATH:
 
 ${JAVA_HOME}/bin/java -Xint -classpath ${CLASSPATH} org.apache.regexp.RETest $1 $2

@@ -37,5 +37,5 @@ fi
 
 BUILDFILE=build-regexp.xml
 
-${JAVA_HOME}/bin/java -classpath ${CLASSPATH} org.apache.tools.ant.Main \
+${JAVA_HOME}/bin/java -classpath ${CLASSPATH} org.apache.tools.ant.Main -emacs \
                       -buildfile ${BUILDFILE} "$@"
