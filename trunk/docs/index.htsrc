@@ -28,6 +28,11 @@ href="http://jakarta.apache.org/regexp/dist/">distribution</a> directory.
 </p>
 
 <p>
+You can view the list of 
+<a href="changes.html">changes</a> between revisions.
+</p>
+
+<p>
 The Javadoc is <a href="http://jakarta.apache.org/regexp/apidocs/">available online</a>. 
 It is also included in the distribution download.
 </p>
@@ -57,6 +62,8 @@ source code.</li>
 <li>Jon S. Stevens is responsible for re-packaging it and preparing it 
 for release.</li>
 <li>Craig McClanahan is responsible for setting up the CVS and mailing lists.</li>
+<li><a href="mailto:ales AT netbeans.com">Ales Novak</a> has contributed
+bug fixes and feature enhancements.</li>
 </ul>
 
 </body>
