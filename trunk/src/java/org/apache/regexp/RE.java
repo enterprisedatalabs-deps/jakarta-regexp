@@ -295,6 +295,21 @@ import java.util.Vector;
  *
  * <p>
  *
+ * <b><font face="times roman">Line terminators</font></b>
+ * <br>
+ * A line terminator is a one- or two-character sequence that marks
+ * the end of a line of the input character sequence. The following
+ * are recognized as line terminators:
+ * <ul>
+ * <li>A newline (line feed) character ('\n'),</li>
+ * <li>A carriage-return character followed immediately by a newline character ("\r\n"),</li>
+ * <li>A standalone carriage-return character ('\r'),</li>
+ * <li>A next-line character ('\u0085'),</li>
+ * <li>A line-separator character ('\u2028'), or</li>
+ * <li>A paragraph-separator character ('\u2029).</li>
+ * </ul>
+ *
+ * <p>
  * RE runs programs compiled by the RECompiler class.  But the RE
  * matcher class does not include the actual regular expression compiler
  * for reasons of efficiency.  In fact, if you want to pre-compile one
@@ -461,9 +476,6 @@ public class RE implements Serializable
     static final int offsetOpdata = 1;            // Opdata offset (second char)
     static final int offsetNext   = 2;            // Next index offset (third char)
     static final int nodeSize     = 3;            // Node size (in chars)
-
-    /** Line Separator */
-    static final String NEWLINE = System.getProperty("line.separator");
 
     // State of current program
     REProgram program;                            // Compiled regular expression 'program'
@@ -1138,9 +1150,9 @@ public class RE implements Serializable
 
                 case OP_ANY:
 
-                    if((matchFlags & MATCH_SINGLELINE) == MATCH_SINGLELINE) {
+                    if ((matchFlags & MATCH_SINGLELINE) == MATCH_SINGLELINE) {
                         // Match anything
-                        if(search.isEnd(idx))
+                        if (search.isEnd(idx))
                         {
                             return -1;
                         }
@@ -1840,20 +1852,14 @@ public class RE implements Serializable
 
     /** @return true if at the i-th position in the 'search' a newline ends */
     private boolean isNewline(int i) {
+        char nextChar = search.charAt(i);
 
-        if (i < NEWLINE.length() - 1) {
-            return false;
-        }
-
-        if (search.charAt(i) == '\n') {
+        if (nextChar == '\n' || nextChar == '\r' || nextChar == '\u0085'
+            || nextChar == '\u2028' || nextChar == '\u2029')
+        {
             return true;
         }
 
-        for (int j = NEWLINE.length() - 1; j >= 0; j--, i--) {
-            if (NEWLINE.charAt(j) != search.charAt(i)) {
-                return false;
-            }
-        }
-        return true;
+        return false;
     }
 }

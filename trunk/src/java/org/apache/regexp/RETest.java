@@ -411,6 +411,27 @@ public class RETest
         s = r.subst("variable=value",
                     "$1_test_$212", RE.REPLACE_BACKREFERENCES);
         assertEquals("Wrong subst() result", "variable_test_value12", s);
+
+        // Test MATCH_MULTILINE. Test for eol/bol symbols.
+        r = new RE("^abc$", RE.MATCH_MULTILINE);
+        if (!r.match("\nabc")) {
+            fail("\"\\nabc\" doesn't match \"^abc$\"");
+        }
+        if (!r.match("\rabc")) {
+            fail("\"\\rabc\" doesn't match \"^abc$\"");
+        }
+        if (!r.match("\r\nabc")) {
+            fail("\"\\r\\nabc\" doesn't match \"^abc$\"");
+        }
+        if (!r.match("\u0085abc")) {
+            fail("\"\\u0085abc\" doesn't match \"^abc$\"");
+        }
+        if (!r.match("\u2028abc")) {
+            fail("\"\\u2028abc\" doesn't match \"^abc$\"");
+        }
+        if (!r.match("\u2029abc")) {
+            fail("\"\\u2029abc\" doesn't match \"^abc$\"");
+        }
     }
 
     private void testPrecompiledRE()
@@ -763,7 +784,7 @@ final class RETestCase
         }
 
         log.append("   Paren count: " + regexp.getParenCount() + "\n");
-        if(!assertEquals(log, "Wrong number of parens", parens.length, regexp.getParenCount()))
+        if (!assertEquals(log, "Wrong number of parens", parens.length, regexp.getParenCount()))
         {
             return false;
         }
