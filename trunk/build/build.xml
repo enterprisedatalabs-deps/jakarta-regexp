@@ -45,8 +45,10 @@
     <!-- Build classpath -->
     <path id="classpath">
         <fileset dir="${jakarta-site2.dir}/lib">
-            <include name="velocity-1.*.jar"/>
-            <include name="xerces*.jar"/>
+            <exclude name="ant*.jar"/>
+            <exclude name="maven*.jar"/>
+            <exclude name="*dvsl*.jar"/>
+            <include name="*.jar"/>
         </fileset>
     </path>
 
@@ -213,14 +215,16 @@
     </target>
 
     <target name="docs" depends="prepare-error" if="AnakiaTask.present">
-        <taskdef name="anakia" classname="org.apache.velocity.anakia.AnakiaTask"/>
+        <taskdef name="anakia" classname="org.apache.velocity.anakia.AnakiaTask">
+          <classpath refid="classpath"/>
+        </taskdef>
         <anakia basedir="${docs.src}" destdir="${docs.dest}/"
              extension=".html" style="./site.vsl"
              projectFile="stylesheets/project.xml"
              excludes="**/stylesheets/** empty.xml"
              includes="**/*.xml"
              lastModifiedCheck="true"
-             velocityPropertiesFile="${docs.src}/velocity.properties">
+             templatePath="${jakarta-site2.dir}/xdocs/stylesheets">
         </anakia>
         <!-- Not needed for now
         <copy todir="${docs.dest}/images" filtering="no">
