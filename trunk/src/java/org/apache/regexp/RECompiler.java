@@ -1453,11 +1453,11 @@ public class RECompiler
                     int minr = minRange[i];
                     int maxr = maxRange[i];
                     delete(i);
-                    if (minr < min - 1)
+                    if (minr < min)
                     {
                         merge(minr, min - 1);
                     }
-                    if (max + 1 < maxr)
+                    if (max < maxr)
                     {
                         merge(max + 1, maxr);
                     }
