@@ -1610,6 +1610,11 @@ public class RE implements Serializable
      * Given a regular expression of "[ab]+" and a string to split of
      * "xyzzyababbayyzabbbab123", the result would be the array of Strings
      * "[xyzzy, yyz, 123]".
+     *
+     * Please note that the first string in the resulting array may be an empty
+     * string. This happens when the very first character of input string is
+     * matched by the pattern.
+     *
      * @param s String to split on this regular exression
      * @return Array of strings
      */
