@@ -1075,7 +1075,7 @@ public class RE
                         case E_NBOUND:
                         case E_BOUND:
                             {
-                                char cLast = ((idx == getParenStart(0)) ? '\n' : search.charAt(idx - 1));
+                                char cLast = ((idx == 0) ? '\n' : search.charAt(idx - 1));
                                 char cNext = ((search.isEnd(idx)) ? '\n' : search.charAt(idx));
                                 if ((Character.isLetterOrDigit(cLast) == Character.isLetterOrDigit(cNext)) == (opdata == E_BOUND))
                                 {
