@@ -30,6 +30,7 @@
     <menu name="Regexp">
       <item name="Front Page"            href="/index.html"/>
       <item name="Changes"               href="/changes.html"/>
+      <item name="Applet"                href="/applet.html"/>
       <item name="Javadoc"               href="/site/../regexp/apidocs/"/>
     </menu>
 

@@ -143,7 +143,7 @@
     <!-- =================================================================== -->
     <!-- Package                                                             -->
     <!-- =================================================================== -->
-    <target name="package" depends="jar,docs,javadocs">
+    <target name="package" depends="jar, docs, javadocs">
         <mkdir dir="${final.dir}"/>
 
         <copy todir="${final.dir}/src/java">
@@ -224,14 +224,14 @@
     <!-- ================================================================== -->
     <!-- Anakia Documentation Builder                                       -->
     <!-- ================================================================== -->
-    <target depends="prepare" name="prepare-error" unless="AnakiaTask.present">
+    <target name="prepare-error" depends="prepare" unless="AnakiaTask.present">
         <echo>
             AnakiaTask is not present! Please check to make sure that
             velocity.jar is in your classpath.
         </echo>
     </target>
 
-    <target name="docs" depends="prepare-error" if="AnakiaTask.present">
+    <target name="docs" depends="jar, prepare-error" if="AnakiaTask.present">
         <taskdef name="anakia" classname="org.apache.velocity.anakia.AnakiaTask">
           <classpath refid="classpath"/>
         </taskdef>
@@ -264,5 +264,7 @@
                 <include name="RETest.txt"/>
             </fileset>
         </copy>
+        <copy tofile="${docs.dest}/jakarta-regexp.jar"
+              file="${build.dir}/${final.name}.jar"/>
     </target>
 </project>

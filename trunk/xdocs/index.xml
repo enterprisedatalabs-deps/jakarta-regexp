@@ -31,7 +31,7 @@
 Regexp is a 100% Pure Java Regular Expression package that was graciously 
 donated to the Apache Software Foundation by Jonathan Locke. He originally wrote 
 this software back in 1996 and it has stood up quite well to the test of time. 
-It includes complete Javadoc documentation as well as a simple Applet for visual 
+It includes complete Javadoc documentation as well as a simple applet for visual 
 debugging and testing suite for compatibility.
 </p>
 
@@ -49,23 +49,18 @@ You can <a href="../site/binindex.cgi">download</a> builds.
 
 <p>
 You can view the list of 
-<a href="./changes.html">changes</a> between revisions.
+<a href="changes.html">changes</a> between revisions.
+</p>
+
+<p>
+You can launch <a href="applet.html">applet</a> and run regular expressions
+interactively.
 </p>
 
 <p>
 The Javadoc is <a href="http://jakarta.apache.org/regexp/apidocs/">available online</a>. 
 It is also included in the distribution download.
 </p>
-
-<!-- FAQ is gone...
-<p>
-An online <a
-href="http://jakarta.apache.org/jyve-faq/Turbine/screen/DisplayTopics/action/SetAll/project_id/2/faq_id/27">FAQ</a>
-is available for commonly asked questions like, &quot;What is a regular
-expression?&quot;, &quot;Why did you do this? There are already other Java
-regexp packages available!&quot;, etc. 
-</p>
--->
 
 <p>
 If you would like to get involved with this project in one way or another 
