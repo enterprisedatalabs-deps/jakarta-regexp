@@ -1,42 +1,29 @@
 @echo off
 
-
-REM --------------------------------------------
-REM Defualt == jar
-REM "core"           target builds core classes
-REM "clean"          target removes bin directory
-REM "jar"            target builds core + jar
-REM "javadoc"        target builds the javadoc
-REM "package"        target builds core + jar + javadoc + distribution
-REM --------------------------------------------
-set TARGET=%1%
-
-
 REM --------------------------------------------
 REM No need to edit anything past here
 REM --------------------------------------------
+set _BUILDFILE=%BUILDFILE%
 set BUILDFILE=build-regexp.xml
-if "%TARGET%" == "" goto setdist
-goto final
-
-:setdist
-set TARGET=jar
-goto final
 
 :final
 
+set _CLASSPATH=%CLASSPATH%
+
 if "%JAVA_HOME%" == "" goto javahomeerror
-
 if exist %JAVA_HOME%\lib\tools.jar set CLASSPATH=%CLASSPATH%;%JAVA_HOME%\lib\tools.jar
-set CP=%CLASSPATH%;ant.jar;xml.jar
 
-echo Classpath: %CP%
-echo JAVA_HOME: %JAVA_HOME%
+REM this is hard coded paths. that sucks. need to figure out
+REM a better way as I couldn't get lcp.bat to work properly! :-( (JSS)
+set CLASSPATH=%CLASSPATH%;.\ant-1.2.jar;.\xerces-1.2.1.jar
+set CLASSPATH=%CLASSPATH%;..\..\jakarta-site2\lib\velocity-0.7.jar
+set CLASSPATH=%CLASSPATH%;..\..\jakarta-site2\lib\jdom-b5.jar
 
-%JAVA_HOME%\bin\java.exe -classpath "%CP%" org.apache.tools.ant.Main -buildfile %BUILDFILE% %TARGET%
+echo %CLASSPATH%
+
+%JAVA_HOME%\bin\java.exe org.apache.tools.ant.Main -buildfile %BUILDFILE% %1 %2 %3 %4 %5 %6 %7 %8 %9
 
 goto end
-
 
 REM -----------ERROR-------------
 :javahomeerror
@@ -45,3 +32,7 @@ echo "Please, set the JAVA_HOME variable in your environment to match the"
 echo "location of the Java Virtual Machine you want to use."
 
 :end
+set BUILDFILE=%_BUILDFILE%
+set _BUILDFILE=
+set CLASSPATH=%_CLASSPATH%
+set _CLASSPATH=

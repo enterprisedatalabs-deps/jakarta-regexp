@@ -1,34 +1,38 @@
-<html>
-<head>
-<title>Jakarta Regexp</title>
-<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
-</head>
+<?xml version="1.0"?>
+<document>
 
-<body bgcolor="#ffffff">
+  <properties>
+    <author email="jon@latchkey.com">Jon S. Stevens</author>
+    <title>Regexp</title>
+  </properties>
 
-<h1>Regexp</h1>
+<body>
+
+  <section name="Regexp">
 
 <p>
-Regexp is a 100% Pure Java Regular Expression package that was graciously donated to the Apache 
-Software Foundation by Jonathan Locke. He originally wrote this software back in 
-1996 and it has stood up quite well to the test of time. It includes complete Javadoc documentation 
-as well as a simple Applet for visual debugging and testing suite for compatibility.
+Regexp is a 100% Pure Java Regular Expression package that was graciously 
+donated to the Apache Software Foundation by Jonathan Locke. He originally wrote 
+this software back in 1996 and it has stood up quite well to the test of time. 
+It includes complete Javadoc documentation as well as a simple Applet for visual 
+debugging and testing suite for compatibility.
 </p>
 
 <p>
-This package is intended to be an answer to a question we commonly hear in the Java world:
-<br>
-<strong>&quot;Why isn't there a decent regular expression package available for Java under a 
-BSD-Style (ie: Apache) license?&quot;</strong>
+This package is intended to be an answer to a question we commonly hear in the 
+Java world:
+<br/>
+<strong>&quot;Why isn't there a decent regular expression package available for 
+Java under a BSD-Style (ie: Apache) license?&quot;</strong>
 </p>
 
 <p>
-You can <a href="/downloads/binindex.html">download</a> builds.
+You can <a href="../site/binindex.html">download</a> builds.
 </p>
 
 <p>
 You can view the list of 
-<a href="changes.html">changes</a> between revisions.
+<a href="./changes.html">changes</a> between revisions.
 </p>
 
 <p>
@@ -47,12 +51,10 @@ regexp packages available!&quot;, etc.
 <p>
 If you would like to get involved with this project in one way or another 
 (Mailing lists, CVS, Contributions), please see the <a 
-href="http://jakarta.apache.org/getinvolved/getinvolvedindex.html">Getting 
-Involved</a> section of the Jakarta Website.
+href="../site/getinvolved.html">Getting Involved</a> section of the Jakarta Website.
 </p>
 
-<h3><a
-href="http://jakarta.apache.org/credits/whoweare.html">Contributors</a></h3>
+<h3><a href="../site/whoweare.html">Contributors</a></h3>
 
 <ul>
 <li>Jonathan Locke wrote the original code.</li>
@@ -65,5 +67,8 @@ for release.</li>
 bug fixes and feature enhancements.</li>
 </ul>
 
+  </section>
+
 </body>
-</html>
+</document>
+

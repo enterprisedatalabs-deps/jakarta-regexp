@@ -1,15 +1,5 @@
 #!/bin/sh
 
-# --------------------------------------------
-# Defualt == jar
-# "core"           target builds core classes
-# "clean"          target removes bin directory
-# "jar"            target builds core + jar
-# "javadoc"        target builds the javadoc
-# "package"        target builds core + jar + javadoc + distribution
-# --------------------------------------------
-TARGET=${1}
-
 #--------------------------------------------
 # No need to edit anything past here
 #--------------------------------------------
@@ -20,21 +10,32 @@ if test -z "${JAVA_HOME}" ; then
     exit
 fi
 
-if test -z "${TARGET}" ; then 
-TARGET=jar
-fi
-
 if test -f ${JAVA_HOME}/lib/tools.jar ; then
     CLASSPATH=${CLASSPATH}:${JAVA_HOME}/lib/tools.jar
 fi
 
-echo "Now building ${TARGET}..."
+# convert the existing path to unix
+if [ "$OSTYPE" = "cygwin32" ] || [ "$OSTYPE" = "cygwin" ] ; then
+   CLASSPATH=`cygpath --path --unix "$CLASSPATH"`
+fi
 
-CP=${CLASSPATH}:ant.jar:xml.jar
+# Add in your .jar files first
+for i in ./*.jar
+do
+    CLASSPATH=$CLASSPATH:"$i"
+done
+# Add in the jakarta-site2 library files
+for i in ../../jakarta-site2/lib/*.jar
+do
+    CLASSPATH=$CLASSPATH:"$i"
+done
 
-echo "Classpath: ${CP}"
-echo "JAVA_HOME: ${JAVA_HOME}"
+# convert the unix path to windows
+if [ "$OSTYPE" = "cygwin32" ] || [ "$OSTYPE" = "cygwin" ] ; then
+   CLASSPATH=`cygpath --path --windows "$CLASSPATH"`
+fi
 
 BUILDFILE=build-regexp.xml
 
-${JAVA_HOME}/bin/java -classpath ${CP} org.apache.tools.ant.Main -buildfile ${BUILDFILE} ${TARGET}
+${JAVA_HOME}/bin/java -classpath ${CLASSPATH} org.apache.tools.ant.Main \
+                      -buildfile ${BUILDFILE} "$@"
