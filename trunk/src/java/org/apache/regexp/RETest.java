@@ -521,6 +521,11 @@ public class RETest
         actual = r.subst("\r\na\r\n",
                          "b", RE.REPLACE_BACKREFERENCES);
         assertEquals("Wrong subst() result", "\r\nb\r\n", actual);
+
+        // Test for Bug #36106
+        r = new RE("fo(o)");
+        actual = r.subst("foo", "$1", RE.REPLACE_BACKREFERENCES);
+        assertEquals("Wrong subst() result", "o", actual);
     }
 
     public void assertEquals(String message, String expected, String actual)
