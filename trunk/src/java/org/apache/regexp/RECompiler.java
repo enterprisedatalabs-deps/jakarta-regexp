@@ -612,9 +612,24 @@ public class RECompiler
                             switch (pattern.charAt(idx - 1))
                             {
                                 case RE.E_NSPACE:
-                                case RE.E_NDIGIT:
+                                    range.include(Character.MIN_VALUE, 7, include);   // [Min - \b )
+                                    range.include((char) 11, include);                // ( \n - \f )
+                                    range.include(14, 31, include);                   // ( \r - ' ')
+                                    range.include(33, Character.MAX_VALUE, include);  // (' ' - Max]
+                                    break;
+
                                 case RE.E_NALNUM:
-                                    syntaxError("Bad character class");
+                                    range.include(Character.MIN_VALUE, '/', include); // [Min - '0')
+                                    range.include(':', '@', include);                 // ('9' - 'A')
+                                    range.include('[', '^', include);                 // ('Z' - '_')
+                                    range.include('`', include);                      // ('_' - 'a')
+                                    range.include('{', Character.MAX_VALUE, include); // ('z' - Max]
+                                    break;
+
+                                case RE.E_NDIGIT:
+                                    range.include(Character.MIN_VALUE, '/', include); // [Min - '0')
+                                    range.include(':', Character.MAX_VALUE, include); // ('9' - Max]
+                                    break;
 
                                 case RE.E_SPACE:
                                     range.include('\t', include);
@@ -1403,8 +1418,8 @@ public class RECompiler
                 // Min is in the range, but max is outside
                 else if (min >= minRange[i] && min <= maxRange[i])
                 {
-                    delete(i);
                     min = minRange[i];
+                    delete(i);
                     merge(min, max);
                     return;
                 }
@@ -1412,8 +1427,8 @@ public class RECompiler
                 // Max is in the range, but min is outside
                 else if (max >= minRange[i] && max <= maxRange[i])
                 {
-                    delete(i);
                     max = maxRange[i];
+                    delete(i);
                     merge(min, max);
                     return;
                 }
