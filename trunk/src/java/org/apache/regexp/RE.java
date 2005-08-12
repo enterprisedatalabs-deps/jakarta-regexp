@@ -1414,6 +1414,43 @@ public class RE implements Serializable
         // Save string to search
         this.search = search;
 
+        // Can we optimize the search by looking for new lines?
+        if ((program.flags & REProgram.OPT_HASBOL) == REProgram.OPT_HASBOL)
+        {
+            // Non multi-line matching with BOL: Must match at '0' index
+            if ((matchFlags & MATCH_MULTILINE) == 0)
+            {
+                return i == 0 && matchAt(i);
+            }
+
+            // Multi-line matching with BOL: Seek to next line
+            for ( ;! search.isEnd(i); i++)
+            {
+                // Skip if we are at the beginning of the line
+                if (isNewline(i))
+                {
+                    continue;
+                }
+
+                // Match at the beginning of the line
+                if (matchAt(i))
+                {
+                    return true;
+                }
+
+                // Skip to the end of line
+                for ( ;! search.isEnd(i); i++)
+                {
+                    if (isNewline(i))
+                    {
+                        break;
+                    }
+                }
+            }
+
+            return false;
+        }
+
         // Can we optimize the search by looking for a prefix string?
         if (program.prefix == null)
         {

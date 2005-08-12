@@ -33,6 +33,7 @@ import java.io.Serializable;
 public class REProgram implements Serializable
 {
     static final int OPT_HASBACKREFS = 1;
+    static final int OPT_HASBOL      = 2;
 
     char[] instruction;         // The compiled regular expression 'program'
     int lenInstruction;         // The amount of the instruction buffer in use
@@ -81,7 +82,7 @@ public class REProgram implements Serializable
         // Ensure program has been compiled!
         if (lenInstruction != 0)
         {
-            // Return copy of program 
+            // Return copy of program
             char[] ret = new char[lenInstruction];
             System.arraycopy(instruction, 0, ret, 0, lenInstruction);
             return ret;
@@ -116,16 +117,23 @@ public class REProgram implements Serializable
             if (lenInstruction >= RE.nodeSize && instruction[0 + RE.offsetOpcode] == RE.OP_BRANCH)
             {
                 // to the end node
-                int next = instruction[0 + RE.offsetNext];
-                if (instruction[next + RE.offsetOpcode] == RE.OP_END)
+                char next = instruction[0 + RE.offsetNext];
+                if (instruction[next + RE.offsetOpcode] == RE.OP_END && lenInstruction >= (RE.nodeSize * 2))
                 {
-                    // and the branch starts with an atom
-                    if (lenInstruction >= (RE.nodeSize * 2) && instruction[RE.nodeSize + RE.offsetOpcode] == RE.OP_ATOM)
+                    final char nextOp = instruction[RE.nodeSize + RE.offsetOpcode];
+                    // the branch starts with an atom
+                    if (nextOp == RE.OP_ATOM)
                     {
                         // then get that atom as an prefix because there's no other choice
                         int lenAtom = instruction[RE.nodeSize + RE.offsetOpdata];
                         prefix = new char[lenAtom];
                         System.arraycopy(instruction, RE.nodeSize * 2, prefix, 0, lenAtom);
+                    }
+                    // the branch starts with a BOL
+                    else if (nextOp == RE.OP_BOL)
+                    {
+                        // then set the flag indicating that BOL is present
+                        flags |= OPT_HASBOL;
                     }
                 }
             }

@@ -378,6 +378,12 @@ public class RETest
             showParens(r);
         }
 
+        // Test for eol/bol symbols.
+        r = new RE("^abc$");
+        if (r.match("\nabc")) {
+            fail("\"\\nabc\" matches \"^abc$\"");
+        }
+
         // Test MATCH_MULTILINE. Test for eol/bol symbols.
         r = new RE("^abc$", RE.MATCH_MULTILINE);
         if (!r.match("\nabc")) {
