@@ -54,21 +54,11 @@
     <property name="optimize" value="on"/>
     <property name="deprecation" value="off"/>
     <property name="RETest.txt" value="docs/RETest.txt"/>
-    <property name="jakarta-site2.dir" value="../site/"/>
+    <property name="jakarta-site.dir" value="../jakarta-site/"/>
 
     <!-- Anakia -->
     <property name="docs.src" value="xdocs"/>
     <property name="docs.dest" value="docs"/>
-
-    <!-- Build classpath -->
-    <path id="classpath">
-        <fileset dir="${jakarta-site2.dir}/lib">
-            <exclude name="ant*.jar"/>
-            <exclude name="maven*.jar"/>
-            <exclude name="*dvsl*.jar"/>
-            <include name="*.jar"/>
-        </fileset>
-    </path>
 
     <!-- =================================================================== -->
     <!-- Copies the source code to the build directory and does filtering    -->
@@ -217,50 +207,19 @@
     </target>
 
     <!-- ================================================================== -->
-    <!-- Anakia Documentation Builder                                       -->
+    <!-- XSLT   Documentation Builder                                       -->
     <!-- ================================================================== -->
-    <target name="anakia" depends="prepare">
-        <available classname="org.apache.velocity.anakia.AnakiaTask"
-            property="AnakiaTask.present">
-            <classpath refid="classpath"/>
-        </available>
-    </target>
+    <target name="docs" depends="jar">
+        <copy file="${jakarta-site.dir}/xdocs/stylesheets/site.xsl"
+              toDir="${docs.src}/stylesheets/"/>
 
-    <target name="anakia-error" depends="anakia" unless="AnakiaTask.present">
-        <echo>
-            AnakiaTask is not present! Please check to make sure that
-            velocity.jar is in your classpath.
-        </echo>
-    </target>
+        <xslt   basedir="${docs.src}"
+                destdir="${docs.dest}"
+                style="${docs.src}/stylesheets/site.xsl"
+                includes="**/*.xml"
+                excludes="**/stylesheets/** empty.xml">
+        </xslt>
 
-    <target name="docs" depends="jar, anakia-error" if="AnakiaTask.present">
-        <taskdef name="anakia" classname="org.apache.velocity.anakia.AnakiaTask">
-          <classpath refid="classpath"/>
-        </taskdef>
-
-        <copy todir="${docs.src}/stylesheets" filtering="no">
-            <fileset dir="${jakarta-site2.dir}/xdocs/stylesheets">
-                <include name="site.vsl"/>
-            </fileset>
-        </copy>
-
-        <anakia basedir="${docs.src}" destdir="${docs.dest}/"
-             extension=".html" style="./site.vsl"
-             projectFile="stylesheets/project.xml"
-             excludes="**/stylesheets/** empty.xml"
-             includes="**/*.xml"
-             lastModifiedCheck="true"
-             templatePath="${jakarta-site2.dir}/xdocs/stylesheets">
-        </anakia>
-        <!-- Not needed for now
-        <copy todir="${docs.dest}/images" filtering="no">
-            <fileset dir="${docs.src}/images">
-                <include name="**/*.gif"/>
-                <include name="**/*.jpeg"/>
-                <include name="**/*.jpg"/>
-            </fileset>
-        </copy>
-        -->
         <copy todir="${docs.dest}" filtering="no">
             <fileset dir="${docs.src}">
                 <include name="RETest.txt"/>

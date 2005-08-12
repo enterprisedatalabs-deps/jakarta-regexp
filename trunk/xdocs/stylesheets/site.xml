@@ -18,8 +18,8 @@
   - CVS $Id$
   -->
 
-<project name="Jakarta Regexp"
-         href="http://jakarta.apache.org/">
+<site name="Jakarta Regexp"
+      href="http://jakarta.apache.org/">
 
   <title>Jakarta Regexp</title>
   <!-- uncomment and put your project logo here!
@@ -27,6 +27,7 @@
   -->
     
   <body>
+    <navbar name="lhs">
     <menu name="Regexp">
       <item name="Front Page"            href="/index.html"/>
       <item name="Changes"               href="/changes.html"/>
@@ -44,6 +45,7 @@
     <menu name="Related Projects">
       <item name="ORO"                   href="/site/../oro/index.html"/>
     </menu>
+    </navbar>
   </body>
 
-</project>
+</site>
