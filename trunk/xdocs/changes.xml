@@ -32,7 +32,7 @@
         package.
       </p>
 
-<h3>Version 1.4-dev</h3>
+<h3>Version 1.4</h3>
 <ul>
 <li>Fixed Bug:
     RE creates wrong character class when overlapping character ranges are
