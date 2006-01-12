@@ -1,5 +1,5 @@
 /*
- * Copyright 1999-2004 The Apache Software Foundation.
+ * Copyright 1999-2006 The Apache Software Foundation.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,7 +23,7 @@ import java.io.Serializable;
  * for use by the recompile utility (which helps you produce precompiled
  * REProgram objects). You should not otherwise need to work directly with
  * this class.
-*
+ *
  * @see RE
  * @see RECompiler
  *
@@ -107,8 +107,8 @@ public class REProgram implements Serializable
         this.lenInstruction = lenInstruction;
 
         // Initialize other program-related variables
-        flags = 0;
-        prefix = null;
+        this.flags = 0;
+        this.prefix = null;
 
         // Try various compile-time optimizations if there's a program
         if (instruction != null && lenInstruction != 0)
@@ -126,14 +126,14 @@ public class REProgram implements Serializable
                     {
                         // then get that atom as an prefix because there's no other choice
                         int lenAtom = instruction[RE.nodeSize + RE.offsetOpdata];
-                        prefix = new char[lenAtom];
+                        this.prefix = new char[lenAtom];
                         System.arraycopy(instruction, RE.nodeSize * 2, prefix, 0, lenAtom);
                     }
                     // the branch starts with a BOL
                     else if (nextOp == RE.OP_BOL)
                     {
                         // then set the flag indicating that BOL is present
-                        flags |= OPT_HASBOL;
+                        this.flags |= OPT_HASBOL;
                     }
                 }
             }
@@ -159,5 +159,23 @@ public class REProgram implements Serializable
                 }
             }
         }
+    }
+
+    /**
+     * Returns a copy of the prefix of current regular expression program
+     * in a character array.  If there is no prefix, or there is no program
+     * compiled yet, <code>getPrefix</code> will return null.
+     * @return A copy of the prefix of current compiled RE program
+     */
+    public char[] getPrefix()
+    {
+        if (prefix != null)
+        {
+            // Return copy of prefix
+            char[] ret = new char[prefix.length];
+            System.arraycopy(prefix, 0, ret, 0, prefix.length);
+            return ret;
+        }
+        return null;
     }
 }

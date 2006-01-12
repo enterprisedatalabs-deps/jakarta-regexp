@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 
 <!--
-  - Copyright 1999-2004 The Apache Software Foundation.
+  - Copyright 1999-2006 The Apache Software Foundation.
   -
   - Licensed under the Apache License, Version 2.0 (the "License");
   - you may not use this file except in compliance with the License.
@@ -31,6 +31,11 @@
         This document reflects the changes between releases for the Jakarta Regexp
         package.
       </p>
+
+<h3>Version 1.5-dev</h3>
+<ul>
+<li>Added accessor for REProgram.prefix (VG)</li>
+</ul>
 
 <h3>Version 1.4</h3>
 <ul>
