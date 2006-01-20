@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="../xsl/p2.xsl"?>
+<rdf:RDF xml:lang="en"
+         xmlns="http://usefulinc.com/ns/doap#" 
+         xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" 
+         xmlns:asfext="http:projects.apache.org/ns/asfext#">
+  <Project rdf:about="http://httpd.apache.org/">
+    <created>2006-01-20</created>
+    <license rdf:resource="http://usefulinc.com/doap/licenses/asl20" />
+    <name>Apache Regexp</name>
+    <homepage rdf:resource="http://jakarta.apache.org/regexp/" />
+    <asfext:pmc rdf:resource="http://Jakarta.apache.org" />
+    <shortdesc>Regular Expression engine</shortdesc>
+    <description>100% Pure Java Regular Expression package</description>
+    <bug-database rdf:resource="http://http://issues.apache.org/bugzilla/buglist.cgi?product=regexp" />
+    <mailing-list rdf:resource="http://jakarta.apache.org/site/mail2.html#Regexp" />
+    <download-page rdf:resource="http://jakarta.apache.org/site/downloads/downloads_regexp.cgi" />
+    <programming-language>Java</programming-language>
+    <category rdf:resource="http://projects.apache.org/category/library" />
+    <category rdf:resource="http://projects.apache.org/category/regexp" />
+    <release>
+      <Version>
+        <name>jakarta-regexp</name>
+        <created>2005-08-16</created>
+        <revision>1.4</revision>
+      </Version>
+    </release>
+    <repository>
+      <SVNRepository>
+        <location rdf:resource="http://svn.apache.org/repos/asf/jakarta/regexp/"/>
+        <browse rdf:resource="http://svn.apache.org/viewcvs.cgi/jakarta/regexp/"/>
+      </SVNRepository>
+    </repository>
+  </Project>
+</rdf:RDF>
