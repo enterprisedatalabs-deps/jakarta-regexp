@@ -210,12 +210,9 @@
     <!-- XSLT   Documentation Builder                                       -->
     <!-- ================================================================== -->
     <target name="docs" depends="jar">
-        <copy file="${jakarta-site.dir}/xdocs/stylesheets/site.xsl"
-              toDir="${docs.src}/stylesheets/"/>
-
         <xslt   basedir="${docs.src}"
                 destdir="${docs.dest}"
-                style="${docs.src}/stylesheets/site.xsl"
+                style="${jakarta-site.dir}/xdocs/stylesheets/site.xsl"
                 includes="**/*.xml"
                 excludes="**/stylesheets/** empty.xml">
         </xslt>
