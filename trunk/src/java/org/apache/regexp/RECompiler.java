@@ -16,7 +16,6 @@
 
 package org.apache.regexp;
 
-import org.apache.regexp.RE;
 import java.util.Hashtable;
 
 /**
@@ -66,7 +65,7 @@ public class RECompiler
     int[] bracketOpt = null;                            // Additional optional matches
 
     // Lookup table for POSIX character class names
-    static Hashtable hashPOSIX = new Hashtable();
+    static final Hashtable hashPOSIX = new Hashtable();
     static
     {
         hashPOSIX.put("alnum",     new Character(RE.POSIX_CLASS_ALNUM));
@@ -280,7 +279,7 @@ public class RECompiler
      * Match bracket {m,n} expression put results in bracket member variables
      * @exception RESyntaxException Thrown if the regular expression has invalid syntax.
      */
-    void bracket() throws RESyntaxException
+    void bracket(int bracket) throws RESyntaxException
     {
         // Current character must be a '{'
         if (idx >= len || pattern.charAt(idx++) != '{')
@@ -302,7 +301,7 @@ public class RECompiler
         }
         try
         {
-            bracketMin[brackets] = Integer.parseInt(number.toString());
+            bracketMin[bracket] = Integer.parseInt(number.toString());
         }
         catch (NumberFormatException e)
         {
@@ -319,7 +318,7 @@ public class RECompiler
         if (pattern.charAt(idx) == '}')
         {
             idx++;
-            bracketOpt[brackets] = 0;
+            bracketOpt[bracket] = 0;
             return;
         }
 
@@ -339,7 +338,7 @@ public class RECompiler
         if (pattern.charAt(idx) == '}')
         {
             idx++;
-            bracketOpt[brackets] = bracketUnbounded;
+            bracketOpt[bracket] = bracketUnbounded;
             return;
         }
 
@@ -357,7 +356,7 @@ public class RECompiler
         }
         try
         {
-            bracketOpt[brackets] = Integer.parseInt(number.toString()) - bracketMin[brackets];
+            bracketOpt[bracket] = Integer.parseInt(number.toString()) - bracketMin[bracket];
         }
         catch (NumberFormatException e)
         {
@@ -365,7 +364,7 @@ public class RECompiler
         }
 
         // Optional repetitions must be >= 0
-        if (bracketOpt[brackets] < 0)
+        if (bracketOpt[bracket] < 0)
         {
             syntaxError("Bad range");
         }
@@ -564,7 +563,7 @@ public class RECompiler
         // Parse class declaration
         char CHAR_INVALID = Character.MAX_VALUE;
         char last = CHAR_INVALID;
-        char simpleChar = 0;
+        char simpleChar;
         boolean include = true;
         boolean definingRange = false;
         int idxFirst = idx;
@@ -965,6 +964,7 @@ public class RECompiler
         {
             return ret;
         }
+
         boolean greedy = true;
         char closureType = pattern.charAt(idx);
         switch (closureType)
@@ -1017,6 +1017,10 @@ public class RECompiler
                     {
                         if (bracketStart[i] == idx)
                         {
+                            // Re-initialize bracketMin, bracketOpt since they are all used up by now
+                            if (bracketMin[i] == -1) {
+                                bracket(i);
+                            }
                             found = true;
                             break;
                         }
@@ -1030,31 +1034,22 @@ public class RECompiler
                             reallocBrackets();
                         }
                         bracketStart[brackets] = idx;
-                        bracket();
+                        bracket(brackets);
                         bracketEnd[brackets] = idx;
                         i = brackets++;
                     }
 
                     // Process min first
-                    if (bracketMin[i]-- > 0)
+                    if (bracketMin[i] > 0)
                     {
-                        if (bracketMin[i] > 0 || bracketOpt[i] != 0) {
+                        if (--bracketMin[i] > 0 || bracketOpt[i] != 0) {
                             // Rewind stream and run it through again - more matchers coming
-                            for (int j = 0; j < brackets; j++) {
-                                if (j != i && bracketStart[j] < idx
-                                    && bracketStart[j] >= idxBeforeTerminal)
-                                {
-                                    brackets--;
-                                    bracketStart[j] = bracketStart[brackets];
-                                    bracketEnd[j] = bracketEnd[brackets];
-                                    bracketMin[j] = bracketMin[brackets];
-                                    bracketOpt[j] = bracketOpt[brackets];
-                                }
+                            for (int j = 0; j < i; j++) {
+                                bracketMin[j] = -1;
                             }
-
                             idx = idxBeforeTerminal;
                         } else {
-                            // Bug #1030: No optinal matches - no need to rewind
+                            // Bug #1030: No optional matches - no need to rewind
                             idx = bracketEnd[i];
                         }
                         break;
@@ -1072,9 +1067,11 @@ public class RECompiler
                     else
                         if (bracketOpt[i]-- > 0)
                         {
-                            if (bracketOpt[i] > 0)
-                            {
+                            if (bracketOpt[i] > 0) {
                                 // More optional matchers - 'play it again sam!'
+                                for (int j = 0; j < i; j++) {
+                                    bracketMin[j] = -1;
+                                }
                                 idx = idxBeforeTerminal;
                             } else {
                                 // Bug #1030: We are done - this one is last and optional
@@ -1464,7 +1461,6 @@ public class RECompiler
                 if (minRange[i] >= min && maxRange[i] <= max)
                 {
                     delete(i);
-                    i--;
                     return;
                 }
 

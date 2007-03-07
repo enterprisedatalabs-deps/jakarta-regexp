@@ -1516,3 +1516,22 @@ YES
 [^\D\S]
 @0 1	_1AByz
 NO
+
+#225
+^(a{1}){0,2}$
+aa
+YES
+3
+aa
+a
+a
+
+#226
+(a{1,3}b){1,3}
+abaabaaab
+YES
+4
+abaabaaab
+ab
+aab
+aaab

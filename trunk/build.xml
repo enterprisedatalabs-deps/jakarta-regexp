@@ -215,6 +215,7 @@
                 style="${jakarta-site.dir}/xdocs/stylesheets/site.xsl"
                 includes="**/*.xml"
                 excludes="**/stylesheets/** empty.xml">
+          <param name="sitenav-path" expression="${basedir}/xdocs/stylesheets/site.xml"/>
         </xslt>
 
         <copy todir="${docs.dest}" filtering="no">
@@ -222,6 +223,7 @@
                 <include name="RETest.txt"/>
             </fileset>
         </copy>
+
         <copy tofile="${docs.dest}/jakarta-regexp.jar"
               file="${build.dir}/${final.name}.jar"/>
     </target>
