@@ -150,9 +150,9 @@ public class REDebugCompiler extends RECompiler
         for (int i = 0; i < lenInstruction; )
         {
             // Get opcode, opdata and next fields of current program node
-            char opcode =        instruction[i + RE.offsetOpcode];
-            char opdata =        instruction[i + RE.offsetOpdata];
-            short next  = (short)instruction[i + RE.offsetNext];
+            char opcode =         instruction[i + RE.offsetOpcode];
+            char opdata =         instruction[i + RE.offsetOpdata];
+            int  next   = (short) instruction[i + RE.offsetNext];
 
             // Display the current program node
             p.print(i + ". " + nodeToString(i) + ", next = ");

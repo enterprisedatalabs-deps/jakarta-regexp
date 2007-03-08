@@ -35,6 +35,10 @@
 <h3>Version 1.5-dev</h3>
 <ul>
 <li>Fixed Bug
+    <a href="http://issues.apache.org/bugzilla/show_bug.cgi?id=38331">38331</a>:
+    RE compiler creates incorrect program if pattern results in large program
+    with offsets exceeding capacity of the short (VG)</li>
+<li>Fixed Bug
     <a href="http://issues.apache.org/bugzilla/show_bug.cgi?id=37275">37275</a>:
     RE incorrectly processes nested {n,m} closures (ex: (A{1}){0,2}) (VG)</li>
 <li>Added accessor for REProgram.prefix (VG)</li>

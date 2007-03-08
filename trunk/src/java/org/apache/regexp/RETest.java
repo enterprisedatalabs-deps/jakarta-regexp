@@ -425,6 +425,14 @@ public class RETest
         if (r.match("a\u2029b")) {
             fail("\"a\\u2029b\" matches \"^a.*b$\"");
         }
+
+        // Bug 38331: Large program
+        try {
+            new RE("a{8192}");
+            fail("a{8192} should fail to compile.");
+        } catch (RESyntaxException e) {
+            // expected
+        }
     }
 
     private void testPrecompiledRE()
@@ -631,7 +639,7 @@ public class RETest
         final String matchAgainst = br.readLine();
         final boolean badPattern = "ERR".equals(matchAgainst);
         boolean shouldMatch = false;
-        int expectedParenCount = 0;
+        int expectedParenCount;
         String[] expectedParens = null;
 
         if (!badPattern) {

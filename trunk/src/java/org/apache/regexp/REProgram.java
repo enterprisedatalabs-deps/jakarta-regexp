@@ -117,7 +117,7 @@ public class REProgram implements Serializable
             if (lenInstruction >= RE.nodeSize && instruction[0 + RE.offsetOpcode] == RE.OP_BRANCH)
             {
                 // to the end node
-                char next = instruction[0 + RE.offsetNext];
+                int next = (short) instruction[0 + RE.offsetNext];
                 if (instruction[next + RE.offsetOpcode] == RE.OP_END && lenInstruction >= (RE.nodeSize * 2))
                 {
                     final char nextOp = instruction[RE.nodeSize + RE.offsetOpcode];

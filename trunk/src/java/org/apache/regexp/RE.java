@@ -812,7 +812,7 @@ public class RE implements Serializable
         for (int node = firstNode; node < lastNode; )
         {
             opcode = instruction[node + offsetOpcode];
-            next   = node + (short)instruction[node + offsetNext];
+            next   = node + (short) instruction[node + offsetNext];
             opdata = instruction[node + offsetOpdata];
 
             switch (opcode)
@@ -1292,7 +1292,7 @@ public class RE implements Serializable
                     }
 
                     // Try all available branches
-                    short nextBranch;
+                    int nextBranch;
                     do
                     {
                         // Try matching the branch against the string
@@ -1302,7 +1302,7 @@ public class RE implements Serializable
                         }
 
                         // Go to next branch (if any)
-                        nextBranch = (short)instruction[node + offsetNext];
+                        nextBranch = (short) instruction[node + offsetNext];
                         node += nextBranch;
                     }
                     while (nextBranch != 0 && (instruction[node + offsetOpcode] == OP_BRANCH));

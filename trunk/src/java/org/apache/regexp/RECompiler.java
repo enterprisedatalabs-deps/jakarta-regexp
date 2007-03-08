@@ -148,7 +148,7 @@ public class RECompiler
         // Move everything from insertAt to the end down nodeSize elements
         System.arraycopy(instruction, insertAt, instruction, insertAt + RE.nodeSize, lenInstruction - insertAt);
         instruction[insertAt + RE.offsetOpcode] = opcode;
-        instruction[insertAt + RE.offsetOpdata] = (char)opdata;
+        instruction[insertAt + RE.offsetOpdata] = (char) opdata;
         instruction[insertAt + RE.offsetNext] = 0;
         lenInstruction += RE.nodeSize;
     }
@@ -169,20 +169,29 @@ public class RECompiler
             // if the node we are supposed to point to is in the chain then
             // point to the end of the program instead.
             // Michael McCallum <gholam@xtra.co.nz>
-            // FIXME: // This is a _hack_ to stop infinite programs.
+            // FIXME: This is a _hack_ to stop infinite programs.
             // I believe that the implementation of the reluctant matches is wrong but
             // have not worked out a better way yet.
             if ( node == pointTo ) {
-              pointTo = lenInstruction;
+                pointTo = lenInstruction;
             }
             node += next;
             next = instruction[node + RE.offsetNext];
         }
+
         // if we have reached the end of the program then dont set the pointTo.
         // im not sure if this will break any thing but passes all the tests.
         if ( node < lenInstruction ) {
+            // Some patterns result in very large programs which exceed
+            // capacity of the short used for specifying signed offset of the
+            // next instruction. Example: a{1638} 
+            int offset = pointTo - node;
+            if (offset != (short) offset) {
+                throw new RESyntaxException("Exceeded short jump range.");
+            }
+
             // Point the last node in the chain to pointTo.
-            instruction[node + RE.offsetNext] = (char)(short)(pointTo - node);
+            instruction[node + RE.offsetNext] = (char) (short) offset;
         }
     }
 
