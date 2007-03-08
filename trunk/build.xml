@@ -39,8 +39,8 @@
     <!-- =================================================================== -->
     <property name="ant.home" value="."/>
     <property name="Name" value="Jakarta-Regexp"/>
-    <property name="year" value="2001-2003"/>
-    <property name="version" value="1.4"/>
+    <property name="year" value="2001-2007"/>
+    <property name="version" value="1.5-dev"/>
     <property name="project" value="jakarta-regexp"/>
 
     <property name="build.dir" value="build"/>
