@@ -49,6 +49,7 @@ public class REDebugCompiler extends RECompiler
         hashOpcode.put(new Integer(RE.OP_MAYBE),            "OP_MAYBE");
         hashOpcode.put(new Integer(RE.OP_NOTHING),          "OP_NOTHING");
         hashOpcode.put(new Integer(RE.OP_GOTO),             "OP_GOTO");
+        hashOpcode.put(new Integer(RE.OP_CONTINUE),         "OP_CONTINUE");
         hashOpcode.put(new Integer(RE.OP_ESCAPE),           "OP_ESCAPE");
         hashOpcode.put(new Integer(RE.OP_OPEN),             "OP_OPEN");
         hashOpcode.put(new Integer(RE.OP_CLOSE),            "OP_CLOSE");
@@ -103,8 +104,8 @@ public class REDebugCompiler extends RECompiler
     String nodeToString(int node)
     {
         // Get opcode and opdata for node
-        char opcode =       instruction[node + RE.offsetOpcode];
-        int opdata  = (int) instruction[node + RE.offsetOpdata];
+        char opcode =       instruction[node /* + RE.offsetOpcode */];
+        int opdata  = (int) instruction[node    + RE.offsetOpdata   ];
 
         // Return opcode as a string and opdata value
         return opcodeToString(opcode) + ", opdata = " + opdata;
@@ -181,9 +182,9 @@ public class REDebugCompiler extends RECompiler
         for (int i = 0; i < lenInstruction; )
         {
             // Get opcode, opdata and next fields of current program node
-            char opcode =         instruction[i + RE.offsetOpcode];
-            char opdata =         instruction[i + RE.offsetOpdata];
-            int  next   = (short) instruction[i + RE.offsetNext];
+            char opcode =         instruction[i /* + RE.offsetOpcode */];
+            char opdata =         instruction[i    + RE.offsetOpdata   ];
+            int  next   = (short) instruction[i    + RE.offsetNext     ];
 
             // Display the current program node
             p.print(i + ". " + nodeToString(i) + ", next = ");
@@ -208,8 +209,8 @@ public class REDebugCompiler extends RECompiler
                 p.print(", [");
 
                 // Show each range in the char class
-                int rangeCount = opdata;
-                for (int r = 0; r < rangeCount; r++)
+                // int rangeCount = opdata;
+                for (int r = 0; r < opdata; r++)
                 {
                     // Get first and last chars in range
                     char charFirst = instruction[i++];
