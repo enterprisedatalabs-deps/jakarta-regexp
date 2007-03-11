@@ -49,7 +49,6 @@ public class REDebugCompiler extends RECompiler
         hashOpcode.put(new Integer(RE.OP_MAYBE),            "OP_MAYBE");
         hashOpcode.put(new Integer(RE.OP_NOTHING),          "OP_NOTHING");
         hashOpcode.put(new Integer(RE.OP_GOTO),             "OP_GOTO");
-        hashOpcode.put(new Integer(RE.OP_CONTINUE),         "OP_CONTINUE");
         hashOpcode.put(new Integer(RE.OP_ESCAPE),           "OP_ESCAPE");
         hashOpcode.put(new Integer(RE.OP_OPEN),             "OP_OPEN");
         hashOpcode.put(new Integer(RE.OP_CLOSE),            "OP_CLOSE");
