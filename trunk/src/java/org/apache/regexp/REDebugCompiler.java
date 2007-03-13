@@ -256,6 +256,8 @@ public class REDebugCompiler extends RECompiler
      */
     public void dumpProgram()
     {
-        dumpProgram(new PrintWriter(System.out));
+        PrintWriter w = new PrintWriter(System.out);
+        dumpProgram(w);
+        w.flush();
     }
 }

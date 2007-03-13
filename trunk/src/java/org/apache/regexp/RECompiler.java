@@ -172,7 +172,7 @@ public class RECompiler
             // FIXME: This is a _hack_ to stop infinite programs.
             // I believe that the implementation of the reluctant matches is wrong but
             // have not worked out a better way yet.
-            if ( node == pointTo ) {
+            if (node == pointTo) {
                 pointTo = lenInstruction;
             }
             node += next;
@@ -184,7 +184,7 @@ public class RECompiler
         if ( node < lenInstruction ) {
             // Some patterns result in very large programs which exceed
             // capacity of the short used for specifying signed offset of the
-            // next instruction. Example: a{1638} 
+            // next instruction. Example: a{1638}
             int offset = pointTo - node;
             if (offset != (short) offset) {
                 throw new RESyntaxException("Exceeded short jump range.");
@@ -1148,27 +1148,34 @@ public class RECompiler
         }
         else
         {
-            // Add end after closured subexpr
-            setNextOfEnd(ret, node(RE.OP_END, 0));
-
             // Actually do the closure now
             switch (closureType)
             {
                 case '?':
+                {
                     nodeInsert(RE.OP_RELUCTANTMAYBE, 0, ret);
+                    int n = node(RE.OP_NOTHING, 0);
+                    setNextOfEnd(ret, n);
+                    setNextOfEnd(ret + RE.nodeSize, n);
                     break;
+                }
 
                 case '*':
+                {
                     nodeInsert(RE.OP_RELUCTANTSTAR, 0, ret);
+                    setNextOfEnd(ret + RE.nodeSize, ret);
                     break;
+                }
 
                 case '+':
-                    nodeInsert(RE.OP_RELUCTANTPLUS, 0, ret);
+                {
+                    nodeInsert(RE.OP_CONTINUE, 0, ret);
+                    int n = node(RE.OP_RELUCTANTPLUS, 0);
+                    setNextOfEnd(n, ret);
+                    setNextOfEnd(ret + RE.nodeSize, n);
                     break;
+                }
             }
-
-            // Point to the expr after the closure
-            setNextOfEnd(ret, lenInstruction);
         }
         return ret;
     }

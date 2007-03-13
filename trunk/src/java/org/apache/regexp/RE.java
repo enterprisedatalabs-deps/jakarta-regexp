@@ -346,6 +346,7 @@ public class RE implements Serializable
     static final char OP_BACKREF          = '#';  // number          reference nth already matched parenthesized string
     static final char OP_GOTO             = 'G';  //                 nothing but a (back-)pointer
     static final char OP_NOTHING          = 'N';  //                 match null string such as in '(a|)'
+    static final char OP_CONTINUE         = 'C';  //                 continue to the following command (ignore next)
     static final char OP_RELUCTANTSTAR    = '8';  // none/expr       reluctant '*' (mnemonic for char is unshifted '*')
     static final char OP_RELUCTANTPLUS    = '=';  // none/expr       reluctant '+' (mnemonic for char is unshifted '+')
     static final char OP_RELUCTANTMAYBE   = '/';  // none/expr       reluctant '?' (mnemonic for char is unshifted '?')
@@ -818,41 +819,38 @@ public class RE implements Serializable
             {
                 case OP_RELUCTANTMAYBE:
                     {
-                        int once = 0;
-                        do
+                        // Try to match the rest without using the reluctant subexpr
+                        if ((idxNew = matchNodes(next, maxNode, idx)) != -1)
                         {
-                            // Try to match the rest without using the reluctant subexpr
-                            if ((idxNew = matchNodes(next, maxNode, idx)) != -1)
-                            {
-                                return idxNew;
-                            }
+                            return idxNew;
                         }
-                        while ((once++ == 0) && (idx = matchNodes(node + nodeSize, next, idx)) != -1);
-                        return -1;
+
+                        // Try reluctant subexpr, which continues to the rest of the expression
+                        return matchNodes(node + nodeSize, next, idx);
                     }
 
                 case OP_RELUCTANTPLUS:
-                    while ((idx = matchNodes(node + nodeSize, next, idx)) != -1)
                     {
-                        // Try to match the rest without using the reluctant subexpr
-                        if ((idxNew = matchNodes(next, maxNode, idx)) != -1)
+                        // Continue matching the rest without using the reluctant subexpr
+                        if ((idxNew = matchNodes(next + instruction[next + offsetNext], maxNode, idx)) != -1)
                         {
                             return idxNew;
                         }
+
+                        // Try to match subexpression again
+                        break;
                     }
-                    return -1;
 
                 case OP_RELUCTANTSTAR:
-                    do
                     {
                         // Try to match the rest without using the reluctant subexpr
-                        if ((idxNew = matchNodes(next, maxNode, idx)) != -1)
-                        {
+                        if ((idxNew = matchNodes(next, maxNode, idx)) != -1) {
                             return idxNew;
                         }
+
+                        // Try reluctant subexpr
+                        return matchNodes(node + nodeSize, next, idx);
                     }
-                    while ((idx = matchNodes(node + nodeSize, next, idx)) != -1);
-                    return -1;
 
                 case OP_OPEN:
 
@@ -1315,6 +1313,12 @@ public class RE implements Serializable
 
                     // Just advance to the next node without doing anything
                     break;
+
+                case OP_CONTINUE:
+
+                    // Advance to the following node
+                    node += nodeSize;
+                    continue;
 
                 case OP_END:
 
