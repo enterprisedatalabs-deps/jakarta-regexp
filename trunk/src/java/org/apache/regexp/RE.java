@@ -811,7 +811,7 @@ public class RE implements Serializable
         char[] instruction = program.instruction;
         for (int node = firstNode; node < lastNode; )
         {
-            opcode = instruction[node + offsetOpcode];
+            opcode = instruction[node /* + offsetOpcode */];
             next   = node + (short) instruction[node + offsetNext];
             opdata = instruction[node + offsetOpdata];
 
@@ -1120,11 +1120,11 @@ public class RE implements Serializable
                         }
 
                         // Get length of atom and starting index
-                        int lenAtom = opdata;
+                        // int lenAtom = opdata;
                         int startAtom = node + nodeSize;
 
                         // Give up if not enough input remains to have a match
-                        if (search.isEnd(lenAtom + idx - 1))
+                        if (search.isEnd(opdata + idx - 1))
                         {
                             return -1;
                         }
@@ -1133,7 +1133,7 @@ public class RE implements Serializable
                         final boolean caseFold =
                             ((matchFlags & MATCH_CASEINDEPENDENT) != 0);
 
-                        for (int i = 0; i < lenAtom; i++)
+                        for (int i = 0; i < opdata; i++)
                         {
                             if (compareChars(search.charAt(idx++), instruction[startAtom + i], caseFold) != 0)
                             {
@@ -1321,7 +1321,7 @@ public class RE implements Serializable
                 case OP_BRANCH:
                 {
                     // Check for choices
-                    if (instruction[next + offsetOpcode] != OP_BRANCH)
+                    if (instruction[next /* + offsetOpcode */] != OP_BRANCH)
                     {
                         // If there aren't any other choices, just evaluate this branch.
                         node += nodeSize;
@@ -1342,7 +1342,7 @@ public class RE implements Serializable
                         nextBranch = (short) instruction[node + offsetNext];
                         node += nextBranch;
                     }
-                    while (nextBranch != 0 && (instruction[node + offsetOpcode] == OP_BRANCH));
+                    while (nextBranch != 0 && (instruction[node /* + offsetOpcode */] == OP_BRANCH));
 
                     // Failed to match any branch!
                     return -1;
