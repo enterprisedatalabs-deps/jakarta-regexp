@@ -1566,3 +1566,8 @@ aaabccaaabbbccc
 YES
 1
 aaabcca
+
+#231
+^a{1,30}$
+aaaaaaaaaaaaaaaaaaaaaaaaaaaab
+NO

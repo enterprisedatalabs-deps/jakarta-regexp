@@ -56,13 +56,9 @@ public class RECompiler
     static final int ESC_CLASS     = 0xffffd;           // Escape represents a whole class of characters
 
     // {m,n} stacks
-    int maxBrackets = 10;                               // Maximum number of bracket pairs
     static final int bracketUnbounded = -1;             // Unbounded value
-    int brackets = 0;                                   // Number of bracket sets
-    int[] bracketStart = null;                          // Starting point
-    int[] bracketEnd = null;                            // Ending point
-    int[] bracketMin = null;                            // Minimum number of matches
-    int[] bracketOpt = null;                            // Additional optional matches
+    int bracketMin;                                     // Minimum number of matches
+    int bracketOpt;                                     // Additional optional matches
 
     // Lookup table for POSIX character class names
     static final Hashtable hashPOSIX = new Hashtable();
@@ -236,59 +232,10 @@ public class RECompiler
     }
 
     /**
-     * Allocate storage for brackets only as needed
-     */
-    void allocBrackets()
-    {
-        // Allocate bracket stacks if not already done
-        if (bracketStart == null)
-        {
-            // Allocate storage
-            bracketStart = new int[maxBrackets];
-            bracketEnd   = new int[maxBrackets];
-            bracketMin   = new int[maxBrackets];
-            bracketOpt   = new int[maxBrackets];
-
-            // Initialize to invalid values
-            for (int i = 0; i < maxBrackets; i++)
-            {
-                bracketStart[i] = bracketEnd[i] = bracketMin[i] = bracketOpt[i] = -1;
-            }
-        }
-    }
-
-    /** Enlarge storage for brackets only as needed. */
-    synchronized void reallocBrackets() {
-        // trick the tricky
-        if (bracketStart == null) {
-            allocBrackets();
-        }
-
-        int new_size = maxBrackets * 2;
-        int[] new_bS = new int[new_size];
-        int[] new_bE = new int[new_size];
-        int[] new_bM = new int[new_size];
-        int[] new_bO = new int[new_size];
-        // Initialize to invalid values
-        for (int i=brackets; i<new_size; i++) {
-            new_bS[i] = new_bE[i] = new_bM[i] = new_bO[i] = -1;
-        }
-        System.arraycopy(bracketStart,0, new_bS,0, brackets);
-        System.arraycopy(bracketEnd,0,   new_bE,0, brackets);
-        System.arraycopy(bracketMin,0,   new_bM,0, brackets);
-        System.arraycopy(bracketOpt,0,   new_bO,0, brackets);
-        bracketStart = new_bS;
-        bracketEnd   = new_bE;
-        bracketMin   = new_bM;
-        bracketOpt   = new_bO;
-        maxBrackets  = new_size;
-    }
-
-    /**
      * Match bracket {m,n} expression put results in bracket member variables
      * @exception RESyntaxException Thrown if the regular expression has invalid syntax.
      */
-    void bracket(int bracket) throws RESyntaxException
+    void bracket() throws RESyntaxException
     {
         // Current character must be a '{'
         if (idx >= len || pattern.charAt(idx++) != '{')
@@ -310,7 +257,7 @@ public class RECompiler
         }
         try
         {
-            bracketMin[bracket] = Integer.parseInt(number.toString());
+            bracketMin = Integer.parseInt(number.toString());
         }
         catch (NumberFormatException e)
         {
@@ -327,7 +274,7 @@ public class RECompiler
         if (pattern.charAt(idx) == '}')
         {
             idx++;
-            bracketOpt[bracket] = 0;
+            bracketOpt = 0;
             return;
         }
 
@@ -347,7 +294,7 @@ public class RECompiler
         if (pattern.charAt(idx) == '}')
         {
             idx++;
-            bracketOpt[bracket] = bracketUnbounded;
+            bracketOpt = bracketUnbounded;
             return;
         }
 
@@ -365,7 +312,7 @@ public class RECompiler
         }
         try
         {
-            bracketOpt[bracket] = Integer.parseInt(number.toString()) - bracketMin[bracket];
+            bracketOpt = Integer.parseInt(number.toString()) - bracketMin;
         }
         catch (NumberFormatException e)
         {
@@ -373,7 +320,7 @@ public class RECompiler
         }
 
         // Optional repetitions must be >= 0
-        if (bracketOpt[bracket] < 0)
+        if (bracketOpt < 0)
         {
             syntaxError("Bad range");
         }
@@ -1018,132 +965,92 @@ public class RECompiler
             {
                 case '{':
                 {
-                    // We look for our bracket in the list
-                    boolean found = false;
-                    int i;
-                    allocBrackets();
-                    for (i = 0; i < brackets; i++)
-                    {
-                        if (bracketStart[i] == idx)
-                        {
-                            // Re-initialize bracketMin, bracketOpt since they are all used up by now
-                            if (bracketMin[i] == -1) {
-                                bracket(i);
-                            }
-                            found = true;
-                            break;
-                        }
-                    }
+                    bracket();
+                    int bracketEnd = idx;
+                    int bracketMin = this.bracketMin;
+                    int bracketOpt = this.bracketOpt;
 
-                    // If its not in the list we parse the {m,n}
-                    if (!found)
-                    {
-                        if (brackets >= maxBrackets)
-                        {
-                            reallocBrackets();
-                        }
-                        bracketStart[brackets] = idx;
-                        bracket(brackets);
-                        bracketEnd[brackets] = idx;
-                        i = brackets++;
-                    }
+                    // Pointer to the last terminal
+                    int pos = ret;
 
                     // Process min first
-                    if (bracketMin[i] > 0)
+                    for (int c = 0; c < bracketMin; c++)
                     {
-                        if (--bracketMin[i] > 0 || bracketOpt[i] != 0) {
-                            // Rewind stream and run it through again - more matchers coming
-                            for (int j = 0; j < i; j++) {
-                                bracketMin[j] = -1;
-                            }
-                            idx = idxBeforeTerminal;
-                        } else {
-                            // Bug #1030: No optional matches - no need to rewind
-                            idx = bracketEnd[i];
-                        }
-                        break;
+                        // Rewind stream and run it through again - more matchers coming
+                        idx = idxBeforeTerminal;
+                        setNextOfEnd(pos, pos = terminal(terminalFlags));
                     }
 
                     // Do the right thing for maximum ({m,})
-                    if (bracketOpt[i] == bracketUnbounded)
+                    if (bracketOpt == bracketUnbounded)
                     {
                         // Drop through now and closure expression.
                         // We are done with the {m,} expr, so skip rest
-                        closureType = '*';
-                        bracketOpt[i] = 0;
-                        idx = bracketEnd[i];
-                    }
-                    else
-                        if (bracketOpt[i]-- > 0)
-                        {
-                            if (bracketOpt[i] > 0) {
-                                // More optional matchers - 'play it again sam!'
-                                for (int j = 0; j < i; j++) {
-                                    bracketMin[j] = -1;
-                                }
-                                idx = idxBeforeTerminal;
-                            } else {
-                                // Bug #1030: We are done - this one is last and optional
-                                idx = bracketEnd[i];
-                            }
-                            // Drop through to optionally close
-                            closureType = '?';
-                        }
-                        else
-                        {
-                            // Rollback terminal - neither min nor opt matchers present
-                            lenInstruction = ret;
-                            node(RE.OP_NOTHING, 0);
-
-                            // We are done. skip the rest of {m,n} expr
-                            idx = bracketEnd[i];
-                            break;
-                        }
-                }
-
-                // Fall through!
-
-                case '?':
-                case '*':
-
-                    if (!greedy)
-                    {
+                        idx = bracketEnd;
+                        nodeInsert(RE.OP_STAR, 0, pos);
+                        setNextOfEnd(pos + RE.nodeSize, pos);
                         break;
                     }
-
-                    if (closureType == '?')
+                    else if (bracketOpt > 0)
                     {
-                        // X? is compiled as (X|)
-                        nodeInsert(RE.OP_BRANCH, 0, ret);                 // branch before X
-                        setNextOfEnd(ret, node (RE.OP_BRANCH, 0));        // inserted branch to option
-                        int nothing = node (RE.OP_NOTHING, 0);            // which is OP_NOTHING
-                        setNextOfEnd(ret, nothing);                       // point (second) branch to OP_NOTHING
-                        setNextOfEnd(ret + RE.nodeSize, nothing);         // point the end of X to OP_NOTHING node
+                        int opt[] = new int[bracketOpt + 1];
+                        // Surround first optional terminal with MAYBE
+                        nodeInsert(RE.OP_MAYBE, 0, pos);
+                        opt[0] = pos;
+
+                        // Add all the rest optional terminals with preceeding MAYBEs
+                        for (int c = 1; c < bracketOpt; c++)
+                        {
+                            opt[c] = node(RE.OP_MAYBE, 0);
+                            // Rewind stream and run it through again - more matchers coming
+                            idx = idxBeforeTerminal;
+                            terminal(terminalFlags);
+                        }
+
+                        // Tie ends together
+                        int end = opt[bracketOpt] = node(RE.OP_NOTHING, 0);
+                        for (int c = 0; c < bracketOpt; c++)
+                        {
+                            setNextOfEnd(opt[c], end);
+                            setNextOfEnd(opt[c] + RE.nodeSize, opt[c + 1]);
+                        }
+                    }
+                    else
+                    {
+                        // Rollback terminal - no opt matchers present
+                        lenInstruction = pos;
+                        node(RE.OP_NOTHING, 0);
                     }
 
-                    if (closureType == '*')
-                    {
-                        // X* is compiled as (X{gotoX}|)
-                        nodeInsert(RE.OP_BRANCH, 0, ret);                         // branch before X
-                        setNextOfEnd(ret + RE.nodeSize, node(RE.OP_BRANCH, 0));   // end of X points to an option
-                        setNextOfEnd(ret + RE.nodeSize, node(RE.OP_GOTO, 0));     // to goto
-                        setNextOfEnd(ret + RE.nodeSize, ret);                     // the start again
-                        setNextOfEnd(ret, node(RE.OP_BRANCH, 0));                 // the other option is
-                        setNextOfEnd(ret, node(RE.OP_NOTHING, 0));                // OP_NOTHING
-                    }
+                    // We are done. skip the reminder of {m,n} expr
+                    idx = bracketEnd;
                     break;
+                }
+
+                case '?':
+                {
+                    nodeInsert(RE.OP_MAYBE, 0, ret);
+                    int n = node(RE.OP_NOTHING, 0);
+                    setNextOfEnd(ret, n);
+                    setNextOfEnd(ret + RE.nodeSize, n);
+                    break;
+                }
+
+                case '*':
+                {
+                    nodeInsert(RE.OP_STAR, 0, ret);
+                    setNextOfEnd(ret + RE.nodeSize, ret);
+                    break;
+                }
 
                 case '+':
                 {
-                    // X+ is compiled as X({gotoX}|)
-                    int branch;
-                    branch = node(RE.OP_BRANCH, 0);                   // a new branch
-                    setNextOfEnd(ret, branch);                        // is added to the end of X
-                    setNextOfEnd(node(RE.OP_GOTO, 0), ret);           // one option is to go back to the start
-                    setNextOfEnd(branch, node(RE.OP_BRANCH, 0));      // the other option
-                    setNextOfEnd(ret, node(RE.OP_NOTHING, 0));        // is OP_NOTHING
+                    nodeInsert(RE.OP_CONTINUE, 0, ret);
+                    int n = node(RE.OP_PLUS, 0);
+                    setNextOfEnd(ret + RE.nodeSize, n);
+                    setNextOfEnd(n, ret);
+                    break;
                 }
-                break;
             }
         }
         else
@@ -1177,6 +1084,7 @@ public class RECompiler
                 }
             }
         }
+
         return ret;
     }
 
@@ -1309,16 +1217,16 @@ public class RECompiler
 
         // Hook the ends of each branch to the end node
         int currentNode = ret;
-        int nextNodeOffset = instruction[ currentNode + RE.offsetNext ];
+        int nextNodeOffset = instruction[currentNode + RE.offsetNext];
         // while the next node o
-        while ( nextNodeOffset != 0 && currentNode < lenInstruction )
+        while (nextNodeOffset != 0 && currentNode < lenInstruction)
         {
             // If branch, make the end of the branch's operand chain point to the end node.
-            if ( instruction[ currentNode + RE.offsetOpcode ] == RE.OP_BRANCH )
+            if (instruction[currentNode /* + RE.offsetOpcode */] == RE.OP_BRANCH)
             {
-                setNextOfEnd( currentNode + RE.nodeSize, end );
+                setNextOfEnd(currentNode + RE.nodeSize, end);
             }
-            nextNodeOffset = instruction[ currentNode + RE.offsetNext ];
+            nextNodeOffset = instruction[currentNode + RE.offsetNext];
             currentNode += nextNodeOffset;
         }
 
@@ -1344,7 +1252,6 @@ public class RECompiler
         idx = 0;                                        // Set parsing index to the first character
         lenInstruction = 0;                             // Set emitted instruction count to zero
         parens = 1;                                     // Set paren level to 1 (the implicit outer parens)
-        brackets = 0;                                   // No bracketed closures yet
 
         // Initialize pass by reference flags value
         int[] flags = { NODE_TOPLEVEL };

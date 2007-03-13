@@ -817,6 +817,46 @@ public class RE implements Serializable
 
             switch (opcode)
             {
+                case OP_MAYBE:
+                    {
+                        // Try to match the following subexpr.
+                        // If it succeeds, it will continue matching by itself without returning here.
+                        if ((idxNew = matchNodes(node + nodeSize, maxNode, idx)) != -1)
+                        {
+                            return idxNew;
+                        }
+
+                        // If failed, just continue with the rest of expression
+                        break;
+                    }
+
+                case OP_PLUS:
+                    {
+                        // Try to match the following subexpr again (and again (and ...
+                        if ((idxNew = matchNodes(next, maxNode, idx)) != -1)
+                        {
+                            return idxNew;
+                        }
+
+                        // If failed, just continue with the rest of expression
+                        // Rest is located at the next pointer of the next instruction
+                        // which must be OP_CONTINUE.
+                        node = next + instruction[next + offsetNext];
+                        continue;
+                    }
+
+                case OP_STAR:
+                    {
+                        // Try to match the following subexpr (and again (and again (and ...
+                        if ((idxNew = matchNodes(node + nodeSize, maxNode, idx)) != -1)
+                        {
+                            return idxNew;
+                        }
+
+                        // If failed, just continue with the rest of expression
+                        break;
+                    }
+
                 case OP_RELUCTANTMAYBE:
                     {
                         // Try to match the rest without using the reluctant subexpr
