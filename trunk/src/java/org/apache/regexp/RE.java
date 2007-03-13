@@ -436,8 +436,7 @@ public class RE implements Serializable
      */
     public RE(String pattern, int matchFlags) throws RESyntaxException
     {
-        this(new RECompiler().compile(pattern));
-        setMatchFlags(matchFlags);
+        this(new RECompiler().compile(pattern), matchFlags);
     }
 
     /**
@@ -777,7 +776,7 @@ public class RE implements Serializable
     /**
      * Performs lazy allocation of subexpression arrays
      */
-    private final void allocParens()
+    private void allocParens()
     {
         // Allocate arrays for subexpressions
         startn = new int[maxParen];
@@ -904,7 +903,7 @@ public class RE implements Serializable
                 case OP_OPEN_CLUSTER:
                 case OP_CLOSE_CLUSTER:
                     // starting or ending the matching of a subexpression which has no backref.
-                    return matchNodes( next, maxNode, idx );
+                    return matchNodes(next, maxNode, idx);
 
                 case OP_BACKREF:
                     {
@@ -1661,7 +1660,7 @@ public class RE implements Serializable
                         char c = substitution.charAt(lCurrentPosition + 1);
                         if (c >= '0' && c <= '9')
                         {
-                            if (bAddedPrefix == false)
+                            if (!bAddedPrefix)
                             {
                                 // Append everything between the beginning of the
                                 // substitution string and the current $ sign
@@ -1764,13 +1763,8 @@ public class RE implements Serializable
     {
         char nextChar = search.charAt(i);
 
-        if (nextChar == '\n' || nextChar == '\r' || nextChar == '\u0085'
-            || nextChar == '\u2028' || nextChar == '\u2029')
-        {
-            return true;
-        }
-
-        return false;
+        return nextChar == '\n' || nextChar == '\r' || nextChar == '\u0085' ||
+               nextChar == '\u2028' || nextChar == '\u2029';
     }
 
     /**
