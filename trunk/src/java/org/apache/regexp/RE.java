@@ -818,9 +818,11 @@ public class RE implements Serializable
             switch (opcode)
             {
                 case OP_MAYBE:
+                case OP_STAR:
                     {
-                        // Try to match the following subexpr.
-                        // If it succeeds, it will continue matching by itself without returning here.
+                        // Try to match the following subexpr. If it matches:
+                        //   MAYBE:  Continues matching rest of the expression
+                        //    STAR:  Points back here to repeat subexpr matching
                         if ((idxNew = matchNodes(node + nodeSize, maxNode, idx)) != -1)
                         {
                             return idxNew;
@@ -832,7 +834,7 @@ public class RE implements Serializable
 
                 case OP_PLUS:
                     {
-                        // Try to match the following subexpr again (and again (and ...
+                        // Try to match the subexpr again (and again (and ...
                         if ((idxNew = matchNodes(next, maxNode, idx)) != -1)
                         {
                             return idxNew;
@@ -840,24 +842,13 @@ public class RE implements Serializable
 
                         // If failed, just continue with the rest of expression
                         // Rest is located at the next pointer of the next instruction
-                        // which must be OP_CONTINUE.
-                        node = next + instruction[next + offsetNext];
+                        // (which must be OP_CONTINUE)
+                        node = next + (short) instruction[next + offsetNext];
                         continue;
                     }
 
-                case OP_STAR:
-                    {
-                        // Try to match the following subexpr (and again (and again (and ...
-                        if ((idxNew = matchNodes(node + nodeSize, maxNode, idx)) != -1)
-                        {
-                            return idxNew;
-                        }
-
-                        // If failed, just continue with the rest of expression
-                        break;
-                    }
-
                 case OP_RELUCTANTMAYBE:
+                case OP_RELUCTANTSTAR:
                     {
                         // Try to match the rest without using the reluctant subexpr
                         if ((idxNew = matchNodes(next, maxNode, idx)) != -1)
@@ -865,31 +856,22 @@ public class RE implements Serializable
                             return idxNew;
                         }
 
-                        // Try reluctant subexpr, which continues to the rest of the expression
+                        // Try reluctant subexpr. If it matches:
+                        //   RELUCTANTMAYBE: Continues matching rest of the expression
+                        //    RELUCTANTSTAR: Points back here to repeat reluctant star matching
                         return matchNodes(node + nodeSize, next, idx);
                     }
 
                 case OP_RELUCTANTPLUS:
                     {
                         // Continue matching the rest without using the reluctant subexpr
-                        if ((idxNew = matchNodes(next + instruction[next + offsetNext], maxNode, idx)) != -1)
+                        if ((idxNew = matchNodes(next + (short) instruction[next + offsetNext], maxNode, idx)) != -1)
                         {
                             return idxNew;
                         }
 
                         // Try to match subexpression again
                         break;
-                    }
-
-                case OP_RELUCTANTSTAR:
-                    {
-                        // Try to match the rest without using the reluctant subexpr
-                        if ((idxNew = matchNodes(next, maxNode, idx)) != -1) {
-                            return idxNew;
-                        }
-
-                        // Try reluctant subexpr
-                        return matchNodes(node + nodeSize, next, idx);
                     }
 
                 case OP_OPEN:
@@ -902,7 +884,7 @@ public class RE implements Serializable
                     if ((idxNew = matchNodes(next, maxNode, idx)) != -1)
                     {
                         // Increase valid paren count
-                        if ((opdata + 1) > parenCount)
+                        if (opdata >= parenCount)
                         {
                             parenCount = opdata + 1;
                         }
@@ -925,7 +907,7 @@ public class RE implements Serializable
                     if ((idxNew = matchNodes(next, maxNode, idx)) != -1)
                     {
                         // Increase valid paren count
-                        if ((opdata + 1) > parenCount)
+                        if (opdata  >= parenCount)
                         {
                             parenCount = opdata + 1;
                         }
@@ -937,11 +919,6 @@ public class RE implements Serializable
                         }
                     }
                     return idxNew;
-
-                case OP_OPEN_CLUSTER:
-                case OP_CLOSE_CLUSTER:
-                    // starting or ending the matching of a subexpression which has no backref.
-                    return matchNodes(next, maxNode, idx);
 
                 case OP_BACKREF:
                     {
@@ -992,10 +969,9 @@ public class RE implements Serializable
                         // If we're multiline matching, we could still be at the start of a line
                         if ((matchFlags & MATCH_MULTILINE) == MATCH_MULTILINE)
                         {
-                            // If not at start of line, give up
-                            if (idx <= 0 || !isNewline(idx - 1)) {
-                                return -1;
-                            } else {
+                            // Continue if at the start of a line
+                            if (isNewline(idx - 1))
+                            {
                                 break;
                             }
                         }
@@ -1011,10 +987,9 @@ public class RE implements Serializable
                         // If we're multi-line matching
                         if ((matchFlags & MATCH_MULTILINE) == MATCH_MULTILINE)
                         {
-                            // Give up if we're not at the end of a line
-                            if (!isNewline(idx)) {
-                                return -1;
-                            } else {
+                            // Continue if we're at the end of a line
+                            if (isNewline(idx))
+                            {
                                 break;
                             }
                         }
@@ -1321,6 +1296,7 @@ public class RE implements Serializable
                 case OP_BRANCH:
                 {
                     // Check for choices
+                    // FIXME Dead code - only reason to keep is backward compat with pre-compiled exprs. Remove?
                     if (instruction[next /* + offsetOpcode */] != OP_BRANCH)
                     {
                         // If there aren't any other choices, just evaluate this branch.
@@ -1347,6 +1323,10 @@ public class RE implements Serializable
                     // Failed to match any branch!
                     return -1;
                 }
+
+                case OP_OPEN_CLUSTER:
+                case OP_CLOSE_CLUSTER:
+                    // starting or ending the matching of a subexpression which has no backref.
 
                 case OP_NOTHING:
                 case OP_GOTO:

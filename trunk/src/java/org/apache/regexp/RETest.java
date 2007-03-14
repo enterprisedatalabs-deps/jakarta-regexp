@@ -423,8 +423,10 @@ public class RETest
 
         // Bug 38331: Large program
         try {
-            new RE("a{8192}");
-            fail("a{8192} should fail to compile.");
+            REDebugCompiler c = new REDebugCompiler();
+            c.compile("(a{8192})?");
+            fail("(a{8192})? should fail to compile.");
+            c.dumpProgram();
         } catch (RESyntaxException e) {
             // expected
         }
