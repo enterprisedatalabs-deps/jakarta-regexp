@@ -254,7 +254,7 @@ public class REDebugCompiler extends RECompiler
     }
 
     /**
-     * Dumps the current program to a {@link System#out}.
+     * Dumps the current program to a <code>System.out</code>.
      */
     public void dumpProgram()
     {
