@@ -483,7 +483,7 @@ public class RE implements Serializable
      */
     public RE()
     {
-        this((REProgram)null, MATCH_NORMAL);
+        this((REProgram) null, MATCH_NORMAL);
     }
 
     /**

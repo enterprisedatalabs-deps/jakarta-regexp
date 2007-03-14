@@ -1092,16 +1092,17 @@ public class RECompiler
     }
 
     /**
-     * Compile one branch of an or operator (implements concatenation)
+     * Compile body of one branch of an or operator (implements concatenation)
+     *
      * @param flags Flags passed by reference
-     * @return Pointer to branch node
+     * @return Pointer to first node in the branch
      * @exception RESyntaxException Thrown if the regular expression has invalid syntax.
      */
     int branch(int[] flags) throws RESyntaxException
     {
         // Get each possibly closured piece and concat
         int node;
-        int ret = node(RE.OP_BRANCH, 0);
+        int ret = -1;
         int chain = -1;
         int[] closureFlags = new int[1];
         boolean nullable = true;
@@ -1123,12 +1124,15 @@ public class RECompiler
 
             // Chain starts at current
             chain = node;
+            if (ret == -1) {
+                ret = node;
+            }
         }
 
         // If we don't run loop, make a nothing node
-        if (chain == -1)
+        if (ret == -1)
         {
-            node(RE.OP_NOTHING, 0);
+            ret = node(RE.OP_NOTHING, 0);
         }
 
         // Set nullable flag for this branch
@@ -1136,12 +1140,14 @@ public class RECompiler
         {
             flags[0] |= NODE_NULLABLE;
         }
+
         return ret;
     }
 
     /**
      * Compile an expression with possible parens around it.  Paren matching
      * is done at this level so we can tie the branch tails together.
+     *
      * @param flags Flag value passed by reference
      * @return Node index of expression in instruction array
      * @exception RESyntaxException Thrown if the regular expression has invalid syntax.
@@ -1155,11 +1161,11 @@ public class RECompiler
         if ((flags[0] & NODE_TOPLEVEL) == 0 && pattern.charAt(idx) == '(')
         {
             // if its a cluster ( rather than a proper subexpression ie with backrefs )
-            if ( idx + 2 < len && pattern.charAt( idx + 1 ) == '?' && pattern.charAt( idx + 2 ) == ':' )
+            if (idx + 2 < len && pattern.charAt(idx + 1) == '?' && pattern.charAt(idx + 2) == ':')
             {
                 paren = 2;
                 idx += 3;
-                ret = node( RE.OP_OPEN_CLUSTER, 0 );
+                ret = node(RE.OP_OPEN_CLUSTER, 0);
             }
             else
             {
@@ -1170,7 +1176,8 @@ public class RECompiler
         }
         flags[0] &= ~NODE_TOPLEVEL;
 
-        // Create a branch node
+        // Process contents of first branch node
+        boolean open = false;
         int branch = branch(flags);
         if (ret == -1)
         {
@@ -1184,14 +1191,20 @@ public class RECompiler
         // Loop through branches
         while (idx < len && pattern.charAt(idx) == '|')
         {
+            // Now open the first branch since there are more than one
+            if (!open) {
+                nodeInsert(RE.OP_BRANCH, 0, branch);
+                open = true;
+            }
+
             idx++;
-            branch = branch(flags);
-            setNextOfEnd(ret, branch);
+            setNextOfEnd(branch, branch = node(RE.OP_BRANCH, 0));
+            branch(flags);
         }
 
         // Create an ending node (either a close paren or an OP_END)
         int end;
-        if ( paren > 0 )
+        if (paren > 0)
         {
             if (idx < len && pattern.charAt(idx) == ')')
             {
@@ -1201,13 +1214,13 @@ public class RECompiler
             {
                 syntaxError("Missing close paren");
             }
-            if ( paren == 1 )
+            if (paren == 1)
             {
                 end = node(RE.OP_CLOSE, closeParens);
             }
             else
             {
-                end = node( RE.OP_CLOSE_CLUSTER, 0 );
+                end = node(RE.OP_CLOSE_CLUSTER, 0);
             }
         }
         else
