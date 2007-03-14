@@ -1674,33 +1674,23 @@ public class RE implements Serializable
                 int lCurrentPosition = 0;
                 int lLastPosition = -2;
                 int lLength = substitution.length();
-                boolean bAddedPrefix = false;
 
                 while ((lCurrentPosition = substitution.indexOf("$", lCurrentPosition)) >= 0)
                 {
                     if ((lCurrentPosition == 0 || substitution.charAt(lCurrentPosition - 1) != '\\')
-                        && lCurrentPosition+1 < lLength)
+                        && lCurrentPosition + 1 < lLength)
                     {
                         char c = substitution.charAt(lCurrentPosition + 1);
                         if (c >= '0' && c <= '9')
                         {
-                            if (!bAddedPrefix)
-                            {
-                                // Append everything between the beginning of the
-                                // substitution string and the current $ sign
-                                ret.append(substitution.substring(0, lCurrentPosition));
-                                bAddedPrefix = true;
-                            }
-                            else
-                            {
-                                // Append everything between the last and the current $ sign
-                                ret.append(substitution.substring(lLastPosition + 2, lCurrentPosition));
-                            }
+                            // Append everything between the last and the current $ sign
+                            ret.append(substitution.substring(lLastPosition + 2, lCurrentPosition));
 
-                            // Append the parenthesized expression
-                            // Note: if a parenthesized expression of the requested
-                            // index is not available "null" is added to the string
-                            ret.append(getParen(c - '0'));
+                            // Append the parenthesized expression, if present
+                            String val = getParen(c - '0');
+                            if (val != null) {
+                                ret.append(val);
+                            }
                             lLastPosition = lCurrentPosition;
                         }
                     }

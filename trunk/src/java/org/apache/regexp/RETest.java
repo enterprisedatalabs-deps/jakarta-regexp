@@ -535,8 +535,25 @@ public class RETest
 
         // Test for Bug #36106
         r = new RE("fo(o)");
-        actual = r.subst("foo", "$1", RE.REPLACE_BACKREFERENCES);
+        actual = r.subst("foo",
+                         "$1", RE.REPLACE_BACKREFERENCES);
         assertEquals("Wrong subst() result", "o", actual);
+
+        // Test for Bug #36405
+        r = new RE("^(.*?)(x)?$");
+        actual = r.subst("abc",
+                         "$1-$2", RE.REPLACE_BACKREFERENCES);
+        assertEquals("Wrong subst() result", "abc-", actual);
+
+        r = new RE("^(.*?)(x)?$");
+        actual = r.subst("abcx",
+                         "$1-$2", RE.REPLACE_BACKREFERENCES);
+        assertEquals("Wrong subst() result", "abc-x", actual);
+
+        r = new RE("([a-b]+?)([c-d]+)");
+        actual = r.subst("zzabcdzz",
+                         "$1-$2", RE.REPLACE_BACKREFERENCES);
+        assertEquals("Wrong subst() result", "zzab-cdzz", actual);
     }
 
     public void assertEquals(String message, String expected, String actual)
