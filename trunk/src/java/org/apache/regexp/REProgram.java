@@ -112,31 +112,22 @@ public class REProgram implements Serializable
         this.prefix = null;
 
         // Try various compile-time optimizations if there's a program
-        if (instruction != null && lenInstruction != 0)
+        if (instruction != null && lenInstruction > 0)
         {
-            // If the first node is a branch
-            if (lenInstruction >= RE.nodeSize && instruction[0 + RE.offsetOpcode] == RE.OP_BRANCH)
+            final char firstOp = instruction[RE.offsetOpcode];
+
+            // If the first node is an atom
+            if (firstOp == RE.OP_ATOM)
             {
-                // to the end node
-                int next = (short) instruction[0 + RE.offsetNext];
-                if (instruction[next + RE.offsetOpcode] == RE.OP_END && lenInstruction >= (RE.nodeSize * 2))
-                {
-                    final char nextOp = instruction[RE.nodeSize + RE.offsetOpcode];
-                    // the branch starts with an atom
-                    if (nextOp == RE.OP_ATOM)
-                    {
-                        // then get that atom as an prefix because there's no other choice
-                        int lenAtom = instruction[RE.nodeSize + RE.offsetOpdata];
-                        this.prefix = new char[lenAtom];
-                        System.arraycopy(instruction, RE.nodeSize * 2, prefix, 0, lenAtom);
-                    }
-                    // the branch starts with a BOL
-                    else if (nextOp == RE.OP_BOL)
-                    {
-                        // then set the flag indicating that BOL is present
-                        this.flags |= OPT_HASBOL;
-                    }
-                }
+                // then get that atom as an prefix because there's no other choice
+                int lenAtom = instruction[RE.offsetOpdata];
+                this.prefix = new char[lenAtom];
+                System.arraycopy(instruction, RE.nodeSize, prefix, 0, lenAtom);
+
+            // If the first node is a BOL
+            } else if (firstOp == RE.OP_BOL) {
+                // then set the flag indicating that BOL is present
+                this.flags |= OPT_HASBOL;
             }
 
             BackrefScanLoop:
