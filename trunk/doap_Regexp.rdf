@@ -25,7 +25,7 @@
     <license rdf:resource="http://usefulinc.com/doap/licenses/asl20" />
     <name>Apache Regexp</name>
     <homepage rdf:resource="http://jakarta.apache.org/regexp/" />
-    <asfext:pmc rdf:resource="http://jakarta.apache.org" />
+    <asfext:pmc rdf:resource="http://svn.apache.org/repos/asf/jakarta/site/jakarta.rdf" />
     <shortdesc>Regular Expression engine</shortdesc>
     <description>100% Pure Java Regular Expression package</description>
     <bug-database rdf:resource="http://http://issues.apache.org/bugzilla/buglist.cgi?product=regexp" />
