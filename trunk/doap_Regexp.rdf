@@ -20,12 +20,12 @@
          xmlns="http://usefulinc.com/ns/doap#" 
          xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" 
          xmlns:asfext="http://projects.apache.org/ns/asfext#">
-  <Project rdf:about="http://httpd.apache.org/">
+  <Project rdf:about="http://jakarta.apache.org/">
     <created>2006-01-20</created>
     <license rdf:resource="http://usefulinc.com/doap/licenses/asl20" />
     <name>Apache Regexp</name>
     <homepage rdf:resource="http://jakarta.apache.org/regexp/" />
-    <asfext:pmc rdf:resource="http://svn.apache.org/repos/asf/jakarta/site/jakarta.rdf" />
+    <asfext:pmc rdf:resource="http://attic.apache.org/" />
     <shortdesc>Regular Expression engine</shortdesc>
     <description>100% Pure Java Regular Expression package</description>
     <bug-database rdf:resource="http://http://issues.apache.org/bugzilla/buglist.cgi?product=regexp" />
@@ -34,6 +34,7 @@
     <programming-language>Java</programming-language>
     <category rdf:resource="http://projects.apache.org/category/library" />
     <category rdf:resource="http://projects.apache.org/category/regexp" />
+    <category rdf:resource="http://projects.apache.org/category/retired" />
     <release>
       <Version>
         <name>jakarta-regexp</name>
